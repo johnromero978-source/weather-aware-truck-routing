@@ -139,4 +139,4 @@ React app, and runs `gunicorn` from `backend/`. One worker keeps a single shared
 
 ## Time spent
 
-The hours are logged in [`docs/hours.md`](docs/hours.md).
+About 6 hours of the 16-hour budget; see [`docs/hours.md`](docs/hours.md).

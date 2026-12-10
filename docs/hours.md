@@ -13,5 +13,6 @@ Hours are **wall-clock** time spent on the project.
 | 2026-12-10 | UI polish (owner feedback) | 0.75 | Route detail panel with checkpoint timeline, visual redesign, pin markers; checked at 1440, 1280 and 390 px |
 | 2026-12-10 | Design directions | 0.8 | Three switchable design variants of the real app for the owner to choose from |
 | 2026-12-10 | Chosen design and review | 1.1 | Interstate as the only design, risk-coloured route line, design review fixes, first-slider-move stall fixed, deploy |
+| 2026-12-10 | Release check | 0.15 | History scan before making the repository public, README check |
 
-**Total:** 5.95 h of 16 h
+**Total:** 6.1 h of 16 h
