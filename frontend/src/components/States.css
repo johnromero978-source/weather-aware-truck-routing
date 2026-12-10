@@ -6,7 +6,7 @@
   padding: var(--space-4);
   background: var(--surface);
   border: 2px solid var(--sign-black);
-  border-radius: 8px;
+  border-radius: var(--radius);
 }
 
 .state-panel h2 {

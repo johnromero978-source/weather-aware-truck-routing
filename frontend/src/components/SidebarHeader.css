@@ -37,7 +37,7 @@
   padding: 20px 20px 18px;
   color: var(--sign-white);
   background: var(--sign-green);
-  border-radius: 8px;
+  border-radius: var(--radius);
 }
 
 .sidebar__sign::before {

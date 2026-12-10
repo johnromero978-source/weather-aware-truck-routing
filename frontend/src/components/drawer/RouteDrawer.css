@@ -11,6 +11,7 @@
   max-width: 100%;
   background: var(--surface);
   border-left: 1px solid var(--sign-black);
+  /* The one soft shadow: it only separates the drawer from the map beneath it. */
   box-shadow: var(--shadow-lg);
   visibility: hidden;
   transform: translateX(100%);

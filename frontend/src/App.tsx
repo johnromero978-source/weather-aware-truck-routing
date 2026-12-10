@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { isMockEnabled } from './api'
 import { RouteDrawer } from './components/drawer/RouteDrawer'
 import { EmptyState } from './components/EmptyState'
@@ -20,10 +20,19 @@ export default function App() {
   const [focusedCheckpoint, setFocusedCheckpoint] = useState<FocusedCheckpoint | null>(null)
   const [preset, setPreset] = useState<TripPreset | null>(null)
   const lastRequest = useRef<PlanRequest | null>(null)
+  const resultsHeading = useRef<HTMLHeadingElement>(null)
 
   // While loading or after an error, keep showing the last successful plan.
   const plan = state.status === 'success' ? state.plan : state.status === 'idle' ? null : state.previous
   const selectedRouteId = pickedRouteId ?? plan?.recommended_route_id ?? null
+
+  // Bring the results into view once per new successful plan (not on every render, not while loading or after an error).
+  const newPlan = state.status === 'success' ? state.plan : null
+  useEffect(() => {
+    if (!newPlan) return
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+    resultsHeading.current?.scrollIntoView?.({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' })
+  }, [newPlan])
 
   const sortedRoutes = useMemo(() => (plan ? [...plan.routes].sort((a, b) => a.rank - b.rank) : []), [plan])
 
@@ -69,7 +78,7 @@ export default function App() {
           {state.status === 'loading' && <RouteSkeletons />}
           {state.status !== 'loading' && plan && selectedRouteId && (
             <>
-              <h2>{sortedRoutes.length} routes, best first</h2>
+              <h2 ref={resultsHeading}>{sortedRoutes.length} routes, best first</h2>
               <RouteList
                 routes={sortedRoutes}
                 selectedRouteId={selectedRouteId}

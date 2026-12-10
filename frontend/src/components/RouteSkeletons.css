@@ -10,7 +10,7 @@
   gap: var(--space-3);
   padding: 22px 20px;
   background: var(--sign-green);
-  border-radius: 8px;
+  border-radius: var(--radius);
 }
 
 .skeleton-line {

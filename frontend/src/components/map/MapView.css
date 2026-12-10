@@ -39,7 +39,7 @@
   position: absolute;
   z-index: 1000;
   font-size: var(--text-xs);
-  border-radius: 8px;
+  border-radius: var(--radius);
 }
 
 /* The legend is a small guide sign. */
@@ -49,7 +49,9 @@
   padding: 14px 16px;
   color: var(--sign-white);
   background: var(--sign-green);
-  box-shadow: var(--sign-border), var(--shadow-lg);
+  /* A 1px black outline, no drop shadow: signs are flat. */
+  outline: 1px solid var(--sign-black);
+  box-shadow: var(--sign-border);
   transition: right 220ms var(--ease-out);
 }
 
@@ -264,15 +266,146 @@
 .checkpoint-popup__rule {
   margin: 4px 0 0;
   padding: 6px 8px;
-  font-weight: 600;
-  color: #7f1d1d;
-  background: #fef2f2;
-  border-radius: 6px;
+  font-weight: 700;
+  color: var(--sign-black);
+  background: var(--sign-yellow);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1.5px var(--sign-black);
+}
+
+/* Popups are small signs: black-edged plate, sign radius, Overpass title. */
+.leaflet-popup-content-wrapper {
+  color: var(--text);
+  background: var(--sign-white);
+  border: 2px solid var(--sign-black);
+  border-radius: var(--radius);
+  box-shadow: none;
+}
+
+.leaflet-popup-content {
+  margin: var(--space-3) var(--space-4);
+  font-family: var(--font-body);
+}
+
+.leaflet-popup-content strong {
+  font: 700 15px/1.2 var(--font-sign);
+  color: var(--ink);
+}
+
+.leaflet-popup-tip {
+  background: var(--sign-white);
+  border: 2px solid var(--sign-black);
+  box-shadow: none;
+}
+
+.leaflet-container a.leaflet-popup-close-button {
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  font: 700 18px/22px var(--font-sign);
+  color: var(--sign-white);
+  text-align: center;
+  background: var(--sign-green);
+  border-radius: 4px;
+}
+
+.leaflet-container a.leaflet-popup-close-button:hover,
+.leaflet-container a.leaflet-popup-close-button:focus-visible {
+  color: var(--sign-white);
+  background: var(--sign-green-lit);
+}
+
+/* Zoom buttons are small green sign plates with white glyphs. */
+.leaflet-bar {
+  border: 2px solid var(--sign-black);
+  border-radius: var(--radius);
+  box-shadow: none;
+}
+
+.leaflet-container .leaflet-bar a {
+  width: 32px;
+  height: 32px;
+  font: 700 20px/32px var(--font-sign);
+  color: var(--sign-white);
+  background-color: var(--sign-green);
+  border-bottom-color: var(--sign-white);
+}
+
+.leaflet-container .leaflet-bar a:hover,
+.leaflet-container .leaflet-bar a:focus-visible {
+  background-color: var(--sign-green-lit);
+}
+
+.leaflet-container .leaflet-bar a.leaflet-disabled {
+  color: #c9d6d0;
+  cursor: not-allowed;
+  background-color: var(--sign-green-deep);
+}
+
+.leaflet-container .leaflet-bar a:focus-visible {
+  outline: 3px solid var(--sign-yellow);
+  outline-offset: -3px;
 }
 
 /* Heatmap raster: smooth the one-pixel-per-cell image instead of showing blocks. */
 .leaflet-image-layer.heat-image {
   image-rendering: auto;
+}
+
+.map-legend__label {
+  display: inline;
+}
+
+/* Small screens: the map comes first. The legend is one row of risk dots, the heat controls a compact strip. */
+@media (max-width: 760px) {
+  .map-legend {
+    top: var(--space-2);
+    right: var(--space-2);
+    padding: 6px 10px;
+  }
+
+  .map-legend > strong,
+  .map-legend__lines {
+    display: none; /* the "Lines" block and the headings step aside */
+  }
+
+  .map-legend ul {
+    display: flex;
+    gap: var(--space-2);
+    margin: 0;
+  }
+
+  .map-legend li {
+    margin: 0;
+  }
+
+  /* Labels stay for screen readers; the dots carry the colour. */
+  .map-legend__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* The drawer is a bottom sheet over the map; the legend would only cover what is left of it. */
+  .map-pane--drawer-open .map-legend {
+    display: none;
+  }
+
+  .heat-controls {
+    bottom: var(--space-2);
+    left: var(--space-2);
+    gap: 0;
+    width: calc(100% - 16px);
+    padding: 6px 10px 4px;
+  }
+
+  .heat-controls__ticks {
+    display: none;
+  }
 }
 
 /* Leaflet ships its own font stack; keep the app's. */

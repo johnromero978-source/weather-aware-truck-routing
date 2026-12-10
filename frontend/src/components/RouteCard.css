@@ -14,7 +14,7 @@
 .route-card:focus-visible {
   outline: 3px solid var(--sign-black);
   outline-offset: 5px;
-  border-radius: 8px;
+  border-radius: var(--radius);
 }
 
 .route-card__sign {
@@ -24,7 +24,7 @@
   gap: 10px;
   padding: 18px 18px 16px;
   background: var(--sign-green);
-  border-radius: 8px;
+  border-radius: var(--radius);
   transition: background 120ms;
 }
 
