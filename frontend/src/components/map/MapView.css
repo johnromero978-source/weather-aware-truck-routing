@@ -107,7 +107,6 @@
   color: var(--text);
   background: var(--surface);
   border: 2px solid var(--sign-black);
-  transition: width 220ms var(--ease-out);
 }
 
 .heat-controls__row {
