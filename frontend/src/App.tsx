@@ -1,122 +1,75 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { useMemo, useState } from 'react'
+import { isMockEnabled } from './api'
+import { Notice } from './components/Notice'
+import { PlanForm } from './components/PlanForm'
+import { RouteList } from './components/RouteList'
+import { MapView } from './components/map/MapView'
+import { usePlan } from './hooks/usePlan'
+import { assignRouteColors } from './lib/routeColors'
+import type { PlanRequest } from './types'
 import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
+export default function App() {
+  const { state, submit } = usePlan()
+  const [pickedRouteId, setPickedRouteId] = useState<string | null>(null)
+
+  // While loading or after an error, keep showing the last successful plan.
+  const plan = state.status === 'success' ? state.plan : state.status === 'idle' ? null : state.previous
+  const selectedRouteId = pickedRouteId ?? plan?.recommended_route_id ?? null
+
+  const sortedRoutes = useMemo(() => (plan ? [...plan.routes].sort((a, b) => a.rank - b.rank) : []), [plan])
+  const routeColors = useMemo(() => assignRouteColors(sortedRoutes), [sortedRoutes])
+
+  function handleSubmit(request: PlanRequest) {
+    setPickedRouteId(null)
+    void submit(request)
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="app">
+      <aside className="sidebar">
+        <header className="sidebar__header">
+          <h1>Weather-Aware Truck Routing</h1>
+          <p>Pick the safest route by weather, load weight and travel time.</p>
+          {isMockEnabled() && <span className="sidebar__mock">Mock data</span>}
+        </header>
 
-      <div className="ticks"></div>
+        <PlanForm loading={state.status === 'loading'} onSubmit={handleSubmit} />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        <section className="sidebar__results" aria-live="polite">
+          {state.status === 'error' && (
+            <Notice kind="error" title="Could not plan the trip">
+              {state.message}
+            </Notice>
+          )}
+          {state.status === 'idle' && (
+            <Notice kind="empty" title="No trip planned yet">
+              Enter an origin, a destination and a departure time, then press Plan routes to compare the three
+              route options.
+            </Notice>
+          )}
+          {plan && selectedRouteId && (
+            <>
+              <h2>{sortedRoutes.length} routes, best first</h2>
+              <RouteList
+                routes={sortedRoutes}
+                colors={routeColors}
+                selectedRouteId={selectedRouteId}
+                onSelect={setPickedRouteId}
+              />
+            </>
+          )}
+        </section>
+      </aside>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+      <main className="map-pane">
+        <MapView
+          plan={plan}
+          selectedRouteId={selectedRouteId}
+          routeColors={routeColors}
+          onSelectRoute={setPickedRouteId}
+        />
+      </main>
+    </div>
   )
 }
-
-export default App

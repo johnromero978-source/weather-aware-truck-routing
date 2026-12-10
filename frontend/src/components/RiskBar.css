@@ -1,0 +1,11 @@
+.risk-bar {
+  display: flex;
+  height: 8px;
+  overflow: hidden;
+  background: var(--border);
+  border-radius: 4px;
+}
+
+.risk-bar > span {
+  height: 100%;
+}
