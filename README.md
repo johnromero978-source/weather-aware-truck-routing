@@ -19,6 +19,9 @@ More screenshots: [heatmap at +2 h](docs/screenshots/02-heatmap-hour-a-h2.png),
 4. It ranks the routes and recommends the best one.
 5. The map shows every route, its checkpoints (risk, ETA, weather), a summary card per route and a weather heatmap
    along the corridor with a 0–48 h slider.
+6. Clicking a route (card or line) opens a detail panel: why it ranks where it does, risk by factor (wind, rain, snow,
+   load), the highest-risk stretch, the difference from the recommended route, and a checkpoint timeline that flies the
+   map to each point. On phones the panel is a bottom sheet.
 
 ## Quick start
 
