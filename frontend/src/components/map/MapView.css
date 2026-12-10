@@ -157,8 +157,49 @@
   white-space: nowrap;
 }
 
-/* Asphalt with white edge lines; the stretch already driven has a yellow centre line, the road ahead a white one (--fill is set from the hour). */
+/* Asphalt with white edge lines and a dashed centre line: white for the road ahead, yellow for the hours already
+   driven. Painted behind a transparent range input; solid fills and an SVG only, no gradients. */
+.heat-controls__road {
+  position: relative;
+}
+
+.heat-controls__road::before {
+  position: absolute;
+  top: 10px;
+  inset-inline: 0;
+  height: 18px;
+  background: #2a302d;
+  border-block: 2px solid var(--sign-white);
+  border-radius: 3px;
+  pointer-events: none;
+  content: '';
+}
+
+.heat-controls__centre {
+  position: absolute;
+  top: 17.5px;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.heat-controls__centre line {
+  stroke-width: 3;
+  stroke-dasharray: 14 12;
+}
+
+.heat-controls__ahead {
+  stroke: var(--sign-white);
+}
+
+.heat-controls__driven {
+  stroke: var(--sign-yellow);
+}
+
 .heat-controls input[type='range'] {
+  position: relative;
   display: block;
   width: 100%;
   height: 38px;
@@ -170,29 +211,12 @@
 
 .heat-controls input[type='range']::-webkit-slider-runnable-track {
   height: 18px;
-  background:
-    linear-gradient(var(--sign-white), var(--sign-white)) top / 100% 2px no-repeat,
-    linear-gradient(var(--sign-white), var(--sign-white)) bottom / 100% 2px no-repeat,
-    repeating-linear-gradient(90deg, var(--sign-yellow) 0 14px, transparent 14px 26px) left center / var(--fill, 0%) 3px no-repeat,
-    repeating-linear-gradient(90deg, var(--sign-white) 0 14px, transparent 14px 26px) right center / calc(100% - var(--fill, 0%)) 3px no-repeat,
-    #2a302d;
-  border-radius: 3px;
+  background: transparent;
 }
 
 .heat-controls input[type='range']::-moz-range-track {
   height: 18px;
-  background:
-    linear-gradient(var(--sign-white), var(--sign-white)) top / 100% 2px no-repeat,
-    linear-gradient(var(--sign-white), var(--sign-white)) bottom / 100% 2px no-repeat,
-    repeating-linear-gradient(90deg, var(--sign-white) 0 14px, transparent 14px 26px) center / 100% 3px no-repeat,
-    #2a302d;
-  border-radius: 3px;
-}
-
-.heat-controls input[type='range']::-moz-range-progress {
-  height: 18px;
-  background: repeating-linear-gradient(90deg, var(--sign-yellow) 0 14px, transparent 14px 26px) center / 100% 3px no-repeat;
-  border-radius: 3px;
+  background: transparent;
 }
 
 /* The thumb is a sign on a post: a green plate with a white border, standing on a black post. */
@@ -370,7 +394,7 @@
     display: none; /* the "Lines" block and the headings step aside */
   }
 
-  .map-legend ul {
+  .map-legend ul:not(.map-legend__lines) {
     display: flex;
     gap: var(--space-2);
     margin: 0;

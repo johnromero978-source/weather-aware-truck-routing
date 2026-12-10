@@ -54,17 +54,25 @@ export function HeatControls({
         </output>
       </div>
       <div className="heat-controls__slider">
-        <input
-          type="range"
-          min={0}
-          max={maxHour}
-          step={1}
-          value={hour}
-          disabled={!visible}
-          style={{ '--fill': `${fill}%` } as CSSProperties}
-          onChange={(e) => onHourChange(Number(e.target.value))}
-          aria-label="Forecast hour"
-        />
+        {/* The road is drawn behind a transparent range input with no CSS gradients: the first repaint of a gradient
+            stalled the first slider move for several hundred milliseconds. A step only moves the end of the yellow
+            (driven) centre line, an SVG attribute. */}
+        <div className="heat-controls__road">
+          <svg className="heat-controls__centre" aria-hidden="true" focusable="false">
+            <line x1="0" y1="50%" x2="100%" y2="50%" className="heat-controls__ahead" />
+            <line x1="0" y1="50%" x2={`${fill}%`} y2="50%" className="heat-controls__driven" />
+          </svg>
+          <input
+            type="range"
+            min={0}
+            max={maxHour}
+            step={1}
+            value={hour}
+            disabled={!visible}
+            onChange={(e) => onHourChange(Number(e.target.value))}
+            aria-label="Forecast hour"
+          />
+        </div>
         <div
           className="heat-controls__ticks num"
           data-testid="hour-ticks"
