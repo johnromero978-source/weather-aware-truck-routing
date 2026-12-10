@@ -1,7 +1,8 @@
 import type { ComponentType, ReactNode } from 'react'
 import type { Checkpoint, Route } from '../types'
-import { useTheme } from './useTheme'
 import type { ThemeName } from './index'
+import { ticketSlots } from './ticket'
+import { useTheme } from './useTheme'
 
 export interface HeaderProps {
   /** Departure of the current plan, or null before the first plan. */
@@ -56,7 +57,7 @@ export interface ThemeSlots {
 const NO_SLOTS: ThemeSlots = {}
 
 const SLOTS: Record<ThemeName, ThemeSlots> = {
-  ticket: {},
+  ticket: ticketSlots,
   interstate: {},
   board: {},
 }
