@@ -4,14 +4,15 @@
   flex-direction: column;
   gap: 10px;
   align-items: stretch;
-  margin-top: 6px;
+  padding-top: 40px; /* room for the posts, which belong to the header's own box */
 }
 
 /* Two posts hold the sign to the gantry above it. */
 .sidebar__header::before,
 .sidebar__header::after {
   position: absolute;
-  top: -40px;
+  top: 0;
+  z-index: 0;
   width: 14px;
   height: 44px;
   content: '';
@@ -28,6 +29,7 @@
 
 .sidebar__sign {
   position: relative;
+  z-index: 1; /* above the posts, which run 4px behind its top edge */
   display: flex;
   gap: 14px;
   align-items: center;

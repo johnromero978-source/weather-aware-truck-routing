@@ -41,7 +41,11 @@ export function RouteCard({ route, selected, onSelect }: RouteCardProps) {
           <ArrowRightIcon size={16} />
         </span>
       </span>
-      {route.recommended && <span className="route-card__supplement">Recommended</span>}
+      {route.recommended && (
+        <span className="route-card__supplement">
+          <span className="route-card__supplement-plate">Recommended</span>
+        </span>
+      )}
     </button>
   )
 }
