@@ -41,7 +41,12 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 CORS_ALLOWED_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"]
 
 # In-process cache, used for geocoding and weather responses.
-CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "OPTIONS": {"MAX_ENTRIES": 5000},  # one entry per weather grid cell
+    }
+}
 
 # Serve the built React app (frontend/dist) from the site root when it exists:
 # index.html at "/" and the hashed files under "/assets/".
