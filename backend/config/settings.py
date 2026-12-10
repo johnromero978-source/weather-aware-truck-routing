@@ -37,6 +37,10 @@ DATABASES = {
 }
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+# Send the page origin (not the full URL) to other sites, such as map tile servers that check it.
+# Django's default, "same-origin", sends no Referer to them at all.
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+
 # The Vite dev server runs on 5173 and calls this API directly.
 CORS_ALLOWED_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"]
 

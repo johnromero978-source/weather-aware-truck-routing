@@ -54,7 +54,7 @@ outside service, so no test calls the network.
 | Geocoding | Nominatim, falling back to Photon | Cached per query |
 | Routes | OSRM public demo server | `alternatives=3`; padded to 3 routes (see below); cached 6 h |
 | Weather | Open-Meteo hourly forecast | Wind (mph), rain and snowfall (in/hr); batched, cached 30 min |
-| Map tiles | OpenStreetMap | Attribution shown; light demo use only. `VITE_TILE_URL` swaps the source |
+| Map tiles | Esri Light Gray Canvas (base + labels) | No key and no Referer needed; attribution shown. `VITE_TILE_URL` swaps the base |
 
 ## Risk rules
 
