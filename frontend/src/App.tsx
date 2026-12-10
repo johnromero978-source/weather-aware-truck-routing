@@ -11,8 +11,6 @@ import { MapView } from './components/map/MapView'
 import { usePlan } from './hooks/usePlan'
 import type { TripPreset } from './lib/examples'
 import { assignRouteColors } from './lib/routeColors'
-import { useThemeSlots } from './themes/slots'
-import { ThemeSwitcher } from './themes/ThemeSwitcher'
 import type { FocusedCheckpoint, PlanRequest } from './types'
 import './App.css'
 
@@ -23,7 +21,6 @@ export default function App() {
   const [focusedCheckpoint, setFocusedCheckpoint] = useState<FocusedCheckpoint | null>(null)
   const [preset, setPreset] = useState<TripPreset | null>(null)
   const lastRequest = useRef<PlanRequest | null>(null)
-  const { Header = SidebarHeader } = useThemeSlots()
 
   // While loading or after an error, keep showing the last successful plan.
   const plan = state.status === 'success' ? state.plan : state.status === 'idle' ? null : state.previous
@@ -64,12 +61,7 @@ export default function App() {
   return (
     <div className="app">
       <aside className="sidebar">
-        <Header
-          departure={plan?.departure ?? null}
-          origin={plan?.origin.name ?? null}
-          destination={plan?.destination.name ?? null}
-          mock={isMockEnabled()}
-        />
+        <SidebarHeader mock={isMockEnabled()} />
 
         <PlanForm loading={state.status === 'loading'} preset={preset} onSubmit={handleSubmit} />
 
@@ -112,7 +104,6 @@ export default function App() {
           />
         )}
       </main>
-      <ThemeSwitcher />
     </div>
   )
 }

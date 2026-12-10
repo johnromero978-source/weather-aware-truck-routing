@@ -7,8 +7,6 @@ import {
   formatDeltaMiles,
   formatDeltaRisk,
   riskByFactor,
-  riskSparkline,
-  sparklinePath,
   worstSegment,
 } from './routeInsights'
 
@@ -144,19 +142,5 @@ describe('compareRoutes and delta formatting', () => {
     expect(formatDeltaRisk(0.04)).toBe('+0.04')
     expect(formatDeltaRisk(-0.1)).toBe('-0.10')
     expect(formatDeltaRisk(0.001)).toBe('same risk')
-  })
-})
-
-describe('riskSparkline', () => {
-  const r = route('a', 1, { checkpoints: [checkpoint(25), checkpoint(50, { wind: 'high' }), checkpoint(75, { wind: 'moderate' })] })
-
-  it('lists checkpoint scores along the route', () => {
-    expect(riskSparkline(r)).toEqual([0, 2, 1])
-  })
-
-  it('turns scores into an SVG path with the top score at y=0', () => {
-    expect(sparklinePath([0, 4], 100, 20)).toBe('M0 20 L100 0')
-    expect(sparklinePath([2], 100, 20)).toBe('M0 10 L100 10')
-    expect(sparklinePath([], 100, 20)).toBe('')
   })
 })

@@ -19,9 +19,6 @@ export const RISK_LABELS: Record<RiskLevel, string> = {
   no_travel: 'No travel',
 }
 
-/** Highest score in the contract (`no_travel`). */
-export const MAX_RISK_SCORE = RISK_LEVELS.length - 1
-
 /** Text colour for a chip filled with `RISK_COLORS[level]`; every pair passes WCAG AA (4.5:1). */
 export const RISK_TEXT_COLORS: Record<RiskLevel, string> = {
   low: '#0f172a',

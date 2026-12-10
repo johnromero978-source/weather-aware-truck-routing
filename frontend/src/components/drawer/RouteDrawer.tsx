@@ -10,10 +10,12 @@ import {
   formatDeltaRisk,
   worstSegment,
 } from '../../lib/routeInsights'
-import { useThemeSlots, type DrawerTitleProps } from '../../themes/slots'
+import { routeLetter } from '../../lib/routeLetter'
 import type { Route } from '../../types'
 import { CloseIcon } from '../icons'
 import { RiskChip } from '../RiskChip'
+import { HazardIcon } from '../sign/Glyphs'
+import { RouteShield } from '../sign/Shield'
 import { CheckpointTimeline } from './CheckpointTimeline'
 import { FactorBars } from './FactorBars'
 import './RouteDrawer.css'
@@ -35,7 +37,6 @@ interface RouteDrawerProps {
  */
 export function RouteDrawer({ route, routes, color, open, activeMile, onClose, onFocusCheckpoint }: RouteDrawerProps) {
   const titleId = useId()
-  const { DrawerTitle = DefaultTitle, Figure = PlainFigure, CalloutIcon } = useThemeSlots()
   const dialogRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const triggerRef = useRef<HTMLElement | null>(null)
@@ -78,7 +79,9 @@ export function RouteDrawer({ route, routes, color, open, activeMile, onClose, o
         inert={!open}
       >
         <header className="route-drawer__header">
-          <DrawerTitle route={route} color={color} titleId={titleId} />
+          <RouteShield letter={routeLetter(route)} color={color} label={route.label} size={34} />
+          <h2 id={titleId}>{route.label}</h2>
+          {route.recommended && <span className="badge">Recommended</span>}
           <button
             ref={closeRef}
             type="button"
@@ -94,21 +97,15 @@ export function RouteDrawer({ route, routes, color, open, activeMile, onClose, o
           <dl className="drawer-stats num">
             <div>
               <dt>Distance</dt>
-              <dd>
-                <Figure>{formatMiles(route.distance_mi)}</Figure>
-              </dd>
+              <dd>{formatMiles(route.distance_mi)}</dd>
             </div>
             <div>
               <dt>Duration</dt>
-              <dd>
-                <Figure>{formatDuration(route.duration_h)}</Figure>
-              </dd>
+              <dd>{formatDuration(route.duration_h)}</dd>
             </div>
             <div>
               <dt>Arrival</dt>
-              <dd>
-                <Figure>{formatDateTime(route.arrival)}</Figure>
-              </dd>
+              <dd>{formatDateTime(route.arrival)}</dd>
             </div>
           </dl>
 
@@ -126,7 +123,7 @@ export function RouteDrawer({ route, routes, color, open, activeMile, onClose, o
             <h3 id={`${titleId}-worst`}>Highest-risk stretch</h3>
             {segment ? (
               <div className="drawer-callout" style={{ borderLeftColor: RISK_COLORS[segment.level] }}>
-                {CalloutIcon && <CalloutIcon />}
+                <HazardIcon />
                 <RiskChip level={segment.level} />
                 <p className="num">
                   {segment.cause === 'load'
@@ -152,20 +149,6 @@ export function RouteDrawer({ route, routes, color, open, activeMile, onClose, o
       </div>
     </>
   )
-}
-
-function DefaultTitle({ route, color, titleId }: DrawerTitleProps) {
-  return (
-    <>
-      <span className="route-drawer__swatch" style={{ background: color }} aria-hidden="true" />
-      <h2 id={titleId}>{route.label}</h2>
-      {route.recommended && <span className="badge">Recommended</span>}
-    </>
-  )
-}
-
-function PlainFigure({ children }: { children: string }) {
-  return <>{children}</>
 }
 
 function Comparison({ id, route, recommended }: { id: string; route: Route; recommended: Route }) {

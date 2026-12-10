@@ -11,11 +11,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@fontsource-variable/archivo": "^5.3.1",
-    "@fontsource-variable/azeret-mono": "^5.3.1",
-    "@fontsource-variable/big-shoulders-display": "^5.3.1",
     "@fontsource-variable/overpass": "^5.3.1",
-    "@fontsource-variable/public-sans": "^5.3.1",
     "@fontsource/atkinson-hyperlegible-next": "^5.3.1",
     "leaflet": "^1.9.4",
     "react": "^19.3.1",

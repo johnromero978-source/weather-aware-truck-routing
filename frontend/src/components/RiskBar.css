@@ -1,9 +1,10 @@
 .risk-bar {
   display: flex;
-  height: 8px;
+  height: 10px;
   overflow: hidden;
-  background: var(--border);
-  border-radius: 4px;
+  background: var(--sign-white);
+  border-radius: 3px;
+  outline: 2px solid var(--sign-white);
 }
 
 .risk-bar > span {

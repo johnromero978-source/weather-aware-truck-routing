@@ -1,0 +1,8 @@
+.shield {
+  display: block;
+  flex: none;
+}
+
+.shield text {
+  font: 800 22px var(--font-sign);
+}

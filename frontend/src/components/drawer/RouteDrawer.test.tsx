@@ -102,6 +102,18 @@ describe('RouteDrawer', () => {
     expect(screen.queryByRole('heading', { name: /compared with/i })).toBeNull()
   })
 
+  it('draws the hazard icon in the highest-risk callout', () => {
+    setup()
+    expect(screen.getByRole('img', { name: 'Warning' })).toBeTruthy()
+  })
+
+  it('shows a mile post for every checkpoint', () => {
+    setup(other, { activeMile: 100 })
+    const post = within(screen.getByRole('button', { name: 'Show mile 100 on the map' }))
+    expect(post.getByText('MILE')).toBeTruthy()
+    expect(post.getByText('100')).toBeTruthy()
+  })
+
   it('lists checkpoints and flies to the one that is clicked', async () => {
     const user = userEvent.setup()
     const { onFocusCheckpoint } = setup(other, { activeMile: 100 })

@@ -1,3 +1,5 @@
+import './Shield.css'
+
 interface RouteShieldProps {
   letter: string
   /** The route's colour on the map. */
@@ -10,7 +12,7 @@ interface RouteShieldProps {
 export function RouteShield({ letter, color, label, size = 40 }: RouteShieldProps) {
   return (
     <svg
-      className="is-shield"
+      className="shield"
       width={size}
       height={size * 1.1}
       viewBox="0 0 40 44"

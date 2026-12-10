@@ -1,0 +1,8 @@
+.hazard-icon {
+  flex: none;
+}
+
+.sign-arrow {
+  flex: none;
+  color: var(--sign-white);
+}

@@ -1,6 +1,6 @@
 import type { Checkpoint, MilesByRisk, RiskLevel, Route } from '../types'
 import { formatDuration } from './format'
-import { MAX_RISK_SCORE, RISK_LABELS, RISK_LEVELS } from './risk'
+import { RISK_LABELS, RISK_LEVELS } from './risk'
 
 export type Factor = 'wind' | 'rain' | 'snow' | 'load'
 
@@ -210,21 +210,4 @@ export function formatDeltaDuration(hours: number): string {
 export function formatDeltaRisk(delta: number): string {
   const rounded = Math.round(Math.abs(delta) * 100) / 100
   return rounded === 0 ? 'same risk' : `${sign(delta)}${rounded.toFixed(2)}`
-}
-
-/** Checkpoint scores (0-4) along the route. */
-export function riskSparkline(route: Route): number[] {
-  return route.checkpoints.map((checkpoint) => checkpoint.score)
-}
-
-const round1 = (n: number): number => Math.round(n * 10) / 10
-
-/** SVG path for a sparkline of scores in a `width` x `height` box; the top score (4) sits at y = 0. */
-export function sparklinePath(scores: number[], width: number, height: number): string {
-  if (scores.length === 0) return ''
-  const y = (score: number) => round1(height - (score / MAX_RISK_SCORE) * height)
-  if (scores.length === 1) return `M0 ${y(scores[0])} L${width} ${y(scores[0])}`
-  return scores
-    .map((score, i) => `${i === 0 ? 'M' : 'L'}${round1((i / (scores.length - 1)) * width)} ${y(score)}`)
-    .join(' ')
 }
