@@ -404,13 +404,9 @@
     margin: 0;
   }
 
-  /* Labels stay for screen readers; the dots carry the colour. */
+  /* One row: each dot keeps its label, in small type, so the key never relies on colour alone. */
   .map-legend__label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+    font-size: 11px;
     white-space: nowrap;
   }
 
