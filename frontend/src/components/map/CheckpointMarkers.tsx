@@ -1,5 +1,5 @@
-import type { CircleMarker as LeafletCircleMarker } from 'leaflet'
-import { useEffect, useRef } from 'react'
+import { svg, type CircleMarker as LeafletCircleMarker } from 'leaflet'
+import { useEffect, useMemo, useRef } from 'react'
 import { CircleMarker, Popup, useMap } from 'react-leaflet'
 import { useMapPane } from '../../hooks/useMapPane'
 import { getDrawerInsets } from '../../lib/drawerInsets'
@@ -18,6 +18,9 @@ interface CheckpointMarkersProps {
 
 export function CheckpointMarkers({ checkpoints, focus }: CheckpointMarkersProps) {
   const pane = useMapPane('checkpoints', 450)
+  // SVG, not the map's canvas: a canvas in this pane would cover the whole map and swallow clicks meant for the
+  // route lines below, while an SVG layer only catches clicks on the dots themselves.
+  const renderer = useMemo(() => svg({ pane }), [pane])
   const map = useMap()
   const markers = useRef(new Map<number, LeafletCircleMarker>())
 
@@ -48,6 +51,7 @@ export function CheckpointMarkers({ checkpoints, focus }: CheckpointMarkersProps
             else markers.current.delete(checkpoint.mile)
           }}
           pane={pane}
+          renderer={renderer}
           center={[checkpoint.lat, checkpoint.lon]}
           radius={6}
           bubblingMouseEvents={false}
