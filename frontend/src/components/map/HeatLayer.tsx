@@ -1,56 +1,63 @@
+import L from 'leaflet'
 import { useEffect, useRef } from 'react'
 import { useMap } from 'react-leaflet'
 import { useMapPane } from '../../hooks/useMapPane'
-import { createHeatLayer, type HeatLayerHandle } from '../../lib/createHeatLayer'
-import type { HeatPoint } from '../../lib/heat'
+import type { HeatGrid } from '../../lib/heatRaster'
 
 interface HeatLayerProps {
-  /** One precomputed array of points per forecast hour. */
-  frames: HeatPoint[][]
+  grid: HeatGrid
+  /** One precomputed image (data URL) per forecast hour. */
+  urls: string[]
   hour: number
   visible: boolean
 }
 
-const HEAT_OPTIONS = {
-  radius: 26,
-  blur: 22,
-  max: 1,
-  maxZoom: 7, // full intensity from zoom 7 up, so the corridor stays visible when zoomed out
-  minOpacity: 0.3,
-  gradient: { 0.2: '#f2c230', 0.5: '#f08c2a', 0.8: '#d93a35', 1: '#7a1f5c' },
-}
-
 /**
- * Renders the weather heatmap. The leaflet.heat layer is created once; changing the
- * hour only swaps its points (at most once per animation frame), so the map and
- * the React tree are never rebuilt while the slider moves.
+ * Renders the weather heatmap as a single image overlay stretched over the grid.
+ * The grid is regular, so one pixel per cell is exact; the browser's smoothing
+ * blends neighbouring cells instead of leaving blocks. Colour and transparency
+ * live in the pixels (same colours as the legend), so the overlay itself is fully
+ * opaque. Note: the image is aligned in lat/lon while the map is Web Mercator, so
+ * it is stretched slightly towards the poles (negligible over a 0.25 degree grid).
+ * Changing the hour only swaps the image URL, at most once per animation frame.
  */
-export function HeatLayer({ frames, hour, visible }: HeatLayerProps) {
+export function HeatLayer({ grid, urls, hour, visible }: HeatLayerProps) {
   const map = useMap()
   const pane = useMapPane('heat', 350, false) // below routes, ignores the mouse
-  const layerRef = useRef<HeatLayerHandle | null>(null)
+  const overlayRef = useRef<L.ImageOverlay | null>(null)
 
   useEffect(() => {
-    const layer = createHeatLayer({ ...HEAT_OPTIONS, pane })
-    layerRef.current = layer
+    const bounds = L.latLngBounds([grid.south, grid.west], [grid.north, grid.east])
+    const overlay = L.imageOverlay(urls[0] ?? '', bounds, {
+      pane,
+      opacity: 1,
+      interactive: false,
+      className: 'heat-image',
+    })
+    overlayRef.current = overlay
     return () => {
-      layer.remove()
-      layerRef.current = null
+      overlay.remove()
+      overlayRef.current = null
     }
-  }, [pane])
+    // urls[0] only seeds the first image; later hours are applied by the effect below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [grid, pane])
 
   useEffect(() => {
-    const layer = layerRef.current
-    if (!layer) return
-    if (visible) layer.addTo(map)
-    else layer.remove()
-  }, [map, visible, pane])
+    const overlay = overlayRef.current
+    if (!overlay) return
+    if (visible) overlay.addTo(map)
+    else overlay.remove()
+  }, [map, visible, grid, pane])
 
   useEffect(() => {
     if (!visible) return
-    const frame = requestAnimationFrame(() => layerRef.current?.setLatLngs(frames[hour] ?? []))
+    const frame = requestAnimationFrame(() => {
+      const url = urls[hour]
+      if (url) overlayRef.current?.setUrl(url)
+    })
     return () => cancelAnimationFrame(frame)
-  }, [frames, hour, visible])
+  }, [urls, hour, visible, grid])
 
   return null
 }

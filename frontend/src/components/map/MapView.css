@@ -155,3 +155,8 @@
   background: #fef2f2;
   border-radius: 6px;
 }
+
+/* Heatmap raster: smooth the one-pixel-per-cell image instead of showing blocks. */
+.leaflet-image-layer.heat-image {
+  image-rendering: auto;
+}

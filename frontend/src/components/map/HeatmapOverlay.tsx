@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useHourPlayback } from '../../hooks/useHourPlayback'
-import { buildHourlyHeat } from '../../lib/heat'
+import { framesToDataUrls } from '../../lib/heatImages'
+import { buildHourFrames } from '../../lib/heatRaster'
 import type { Heatmap } from '../../types'
 import { HeatControls } from './HeatControls'
 import { HeatLayer } from './HeatLayer'
@@ -14,9 +15,12 @@ interface HeatmapOverlayProps {
  * tick re-renders only this component, never the routes or markers.
  */
 export function HeatmapOverlay({ heatmap }: HeatmapOverlayProps) {
-  const frames = useMemo(() => buildHourlyHeat(heatmap), [heatmap])
+  const { grid, urls } = useMemo(() => {
+    const raster = buildHourFrames(heatmap)
+    return { grid: raster.grid, urls: framesToDataUrls(raster.grid, raster.frames) }
+  }, [heatmap])
   const [visible, setVisible] = useState(true)
-  const { hour, playing, togglePlaying, selectHour } = useHourPlayback(frames.length, heatmap)
+  const { hour, playing, togglePlaying, selectHour } = useHourPlayback(heatmap.hours, heatmap)
 
   function handleVisibleChange(next: boolean) {
     setVisible(next)
@@ -25,11 +29,11 @@ export function HeatmapOverlay({ heatmap }: HeatmapOverlayProps) {
 
   return (
     <>
-      <HeatLayer frames={frames} hour={hour} visible={visible} />
+      <HeatLayer grid={grid} urls={urls} hour={hour} visible={visible} />
       <HeatControls
         start={heatmap.start}
         hour={hour}
-        maxHour={frames.length - 1}
+        maxHour={heatmap.hours - 1}
         visible={visible}
         playing={playing}
         onVisibleChange={handleVisibleChange}
