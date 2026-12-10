@@ -4,24 +4,34 @@
   background: #e8ecef;
 }
 
-.endpoint-marker {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.endpoint-pin {
+  background: none;
+  border: 0;
+}
+
+.endpoint-pin svg {
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 2px 2px rgb(15 23 42 / 0.4));
+}
+
+.endpoint-pin path {
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+.endpoint-pin text {
   font-size: 13px;
   font-weight: 700;
-  color: #fff;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
+  fill: #fff;
 }
 
-.endpoint-marker--origin {
-  background: #1e293b;
+.endpoint-pin--origin path {
+  fill: var(--ink);
 }
 
-.endpoint-marker--destination {
-  background: var(--accent);
+.endpoint-pin--destination path {
+  fill: var(--accent);
 }
 
 .map-legend,
