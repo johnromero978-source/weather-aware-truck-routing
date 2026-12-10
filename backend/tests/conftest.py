@@ -54,6 +54,7 @@ class FakeApis:
     def __init__(self, rsps):
         self.weather = lambda lat, lon: (10.0, 0.0, 0.0)  # calm everywhere
         self.alternatives = 2  # how many routes OSRM returns on its own
+        self.via_speed_mph = 50  # average speed of routes forced through a via point
         self.weather_requests = 0
         self.weather_locations = 0  # Open-Meteo bills each location as one call
         rsps.add_callback(responses.GET, services.NOMINATIM_URL, callback=self._nominatim)
@@ -74,7 +75,7 @@ class FakeApis:
             routes = [_osrm_route([origin, destination]), _osrm_route([origin, bend, destination], speed_mph=55)]
             routes = routes[: self.alternatives]
         else:  # origin -> via -> destination
-            routes = [_osrm_route(stops, speed_mph=50)]
+            routes = [_osrm_route(stops, speed_mph=self.via_speed_mph)]
         return 200, {}, json.dumps({"code": "Ok", "routes": routes})
 
     def _open_meteo(self, request):

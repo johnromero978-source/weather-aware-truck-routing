@@ -101,7 +101,7 @@ The heatmap is weather only (no load rules), so it describes the corridor, not t
 
 - **Truck routing:** the public OSRM server uses a car profile, so times are car times. When OSRM returns fewer than
   3 routes, the backend asks for more through via points beside the midpoint, drops near-duplicates (within 2%) and
-  routes over 1.5× the fastest.
+  routes more than 1.5× longer or slower than the fastest.
 - **ETA:** proportional to distance along the route (`duration × mile / distance`), from OSRM's total duration.
 - **Distance:** summed with the haversine formula along the route geometry.
 - **Weather time:** the forecast hour nearest to the ETA. Forecasts reach about two weeks, so later departures are

@@ -30,7 +30,7 @@ METERS_PER_MILE = 1609.344
 VIA_OFFSETS = (0.10, -0.10, 0.20, -0.20, 0.30, -0.30)
 MAX_ROUTES = 3
 DUPLICATE_TOLERANCE = 0.02  # routes within 2% distance and duration are "the same route"
-MAX_DETOUR_RATIO = 1.5  # ignore via routes more than 50% longer than the fastest route
+MAX_DETOUR_RATIO = 1.5  # ignore via routes over 50% longer or slower than the fastest route
 
 
 class BadInput(Exception):
@@ -161,7 +161,11 @@ def fetch_routes(origin, destination):
             candidate = _osrm_routes([origin, {"lat": lat, "lon": lon}, destination], alternatives=False)[0]
         except (UpstreamError, BadInput):
             continue  # a failed extra candidate is not worth failing the whole plan
-        too_long = candidate["osrm_distance_mi"] > MAX_DETOUR_RATIO * routes[0]["osrm_distance_mi"]
+        fastest = min(routes, key=lambda route: route["duration_h"])
+        too_long = (
+            candidate["osrm_distance_mi"] > MAX_DETOUR_RATIO * fastest["osrm_distance_mi"]
+            or candidate["duration_h"] > MAX_DETOUR_RATIO * fastest["duration_h"]
+        )
         if not too_long and not _is_duplicate(candidate, routes):
             routes.append(candidate)
     return routes

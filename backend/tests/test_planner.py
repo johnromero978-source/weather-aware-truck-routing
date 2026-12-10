@@ -158,6 +158,14 @@ def test_pads_to_three_routes_with_via_points(apis, departure):
     assert len({r["distance_mi"] for r in routes}) == 3
 
 
+def test_via_routes_much_slower_than_the_fastest_are_dropped(apis, departure):
+    apis.via_speed_mph = 20  # a via point that drags the route onto slow roads
+    routes = plan(departure)["routes"]
+    fastest = min(r["duration_h"] for r in routes)
+    assert len(routes) == 2  # only the two OSRM routes are left
+    assert all(r["duration_h"] <= services.MAX_DETOUR_RATIO * fastest for r in routes)
+
+
 def test_near_identical_routes_count_as_duplicates():
     route = {"osrm_distance_mi": 500.0, "duration_h": 8.0}
     assert services._is_duplicate({"osrm_distance_mi": 505.0, "duration_h": 8.1}, [route])
