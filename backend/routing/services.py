@@ -47,8 +47,12 @@ def _get_json(url, params, service):
         response = requests.get(url, params=params, headers={"User-Agent": USER_AGENT}, timeout=TIMEOUT_S)
         response.raise_for_status()
         return response.json()
+    except requests.HTTPError as error:  # keep the message short: the URL can be very long
+        status = error.response.status_code
+        hint = " (rate limit reached, try again in a minute)" if status == 429 else ""
+        raise UpstreamError(f"{service} returned HTTP {status}{hint}") from error
     except (requests.RequestException, ValueError) as error:
-        raise UpstreamError(f"{service} request failed: {error}") from error
+        raise UpstreamError(f"{service} request failed: {type(error).__name__}") from error
 
 
 # --- geocoding ------------------------------------------------------------

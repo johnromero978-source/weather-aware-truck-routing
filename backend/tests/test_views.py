@@ -89,3 +89,11 @@ def test_upstream_failure_is_502(apis, departure):
     response = post({**VALID, "departure": departure.isoformat()})
     assert response.status_code == 502
     assert "Open-Meteo" in response.json()["error"]
+
+
+def test_rate_limited_weather_gives_a_short_502(apis, departure):
+    apis.rsps.replace(apis.rsps.GET, services.OPEN_METEO_URL, status=429)
+    response = post({**VALID, "departure": departure.isoformat()})
+    assert response.status_code == 502
+    assert "rate limit" in response.json()["error"]
+    assert "http" not in response.json()["error"].lower().replace("http 429", "")
