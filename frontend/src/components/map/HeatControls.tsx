@@ -1,6 +1,7 @@
-import { useRef } from 'react'
+import { useRef, type CSSProperties } from 'react'
 import { useStopMapEvents } from '../../hooks/useStopMapEvents'
 import { addHours, formatDateTime } from '../../lib/format'
+import { PauseIcon, PlayIcon } from '../icons'
 
 interface HeatControlsProps {
   start: string
@@ -12,6 +13,8 @@ interface HeatControlsProps {
   onHourChange: (hour: number) => void
   onTogglePlaying: () => void
 }
+
+const TICK_HOURS = [0, 12, 24, 36, 48]
 
 /** Heatmap toggle, play/pause and the 0-48 h forecast slider. */
 export function HeatControls({
@@ -28,6 +31,8 @@ export function HeatControls({
 
   useStopMapEvents(ref)
 
+  const fill = maxHour > 0 ? (hour / maxHour) * 100 : 0
+
   return (
     <div className="heat-controls" ref={ref}>
       <div className="heat-controls__row">
@@ -35,23 +40,39 @@ export function HeatControls({
           <input type="checkbox" checked={visible} onChange={(e) => onVisibleChange(e.target.checked)} />
           Weather heatmap
         </label>
-        <button type="button" onClick={onTogglePlaying} disabled={!visible}>
-          {playing ? 'Pause' : 'Play'}
+        <button
+          type="button"
+          className="heat-controls__play"
+          onClick={onTogglePlaying}
+          disabled={!visible}
+          aria-label={playing ? 'Pause forecast animation' : 'Play forecast animation'}
+        >
+          {playing ? <PauseIcon /> : <PlayIcon />}
         </button>
-        <output className="heat-controls__time" aria-live="off">
+        <output className="heat-controls__time num" aria-live="off">
           {formatDateTime(addHours(start, hour))} (+{hour} h)
         </output>
       </div>
-      <input
-        type="range"
-        min={0}
-        max={maxHour}
-        step={1}
-        value={hour}
-        disabled={!visible}
-        onChange={(e) => onHourChange(Number(e.target.value))}
-        aria-label="Forecast hour"
-      />
+      <div className="heat-controls__slider">
+        <input
+          type="range"
+          min={0}
+          max={maxHour}
+          step={1}
+          value={hour}
+          disabled={!visible}
+          style={{ '--fill': `${fill}%` } as CSSProperties}
+          onChange={(e) => onHourChange(Number(e.target.value))}
+          aria-label="Forecast hour"
+        />
+        <div className="heat-controls__ticks num" data-testid="hour-ticks" aria-hidden="true">
+          {TICK_HOURS.filter((tick) => tick <= maxHour).map((tick) => (
+            <span key={tick} style={{ left: `${(tick / maxHour) * 100}%` }}>
+              {tick} h
+            </span>
+          ))}
+        </div>
+      </div>
     </div>
   )
 }

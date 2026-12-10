@@ -1,11 +1,15 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { isMockEnabled } from './api'
-import { Notice } from './components/Notice'
-import { PlanForm } from './components/PlanForm'
 import { RouteDrawer } from './components/drawer/RouteDrawer'
+import { EmptyState } from './components/EmptyState'
+import { ErrorState } from './components/ErrorState'
+import { BrandMark } from './components/icons'
+import { PlanForm } from './components/PlanForm'
 import { RouteList } from './components/RouteList'
+import { RouteSkeletons } from './components/RouteSkeletons'
 import { MapView } from './components/map/MapView'
 import { usePlan } from './hooks/usePlan'
+import type { TripPreset } from './lib/examples'
 import { assignRouteColors } from './lib/routeColors'
 import type { FocusedCheckpoint, PlanRequest } from './types'
 import './App.css'
@@ -15,6 +19,8 @@ export default function App() {
   const [pickedRouteId, setPickedRouteId] = useState<string | null>(null)
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [focusedCheckpoint, setFocusedCheckpoint] = useState<FocusedCheckpoint | null>(null)
+  const [preset, setPreset] = useState<TripPreset | null>(null)
+  const lastRequest = useRef<PlanRequest | null>(null)
 
   // While loading or after an error, keep showing the last successful plan.
   const plan = state.status === 'success' ? state.plan : state.status === 'idle' ? null : state.previous
@@ -41,36 +47,36 @@ export default function App() {
   )
 
   function handleSubmit(request: PlanRequest) {
+    lastRequest.current = request
     setPickedRouteId(null)
     setDrawerOpen(false)
     setFocusedCheckpoint(null)
     void submit(request)
   }
 
+  const retry = () => {
+    if (lastRequest.current) handleSubmit(lastRequest.current)
+  }
+
   return (
     <div className="app">
       <aside className="sidebar">
         <header className="sidebar__header">
-          <h1>Weather-Aware Truck Routing</h1>
-          <p>Pick the safest route by weather, load weight and travel time.</p>
-          {isMockEnabled() && <span className="sidebar__mock">Mock data</span>}
+          <BrandMark className="sidebar__brand" size={36} />
+          <div>
+            <h1>Weather-Aware Truck Routing</h1>
+            <p>Pick the safest route by weather, load weight and travel time.</p>
+            {isMockEnabled() && <span className="sidebar__mock">Mock data</span>}
+          </div>
         </header>
 
-        <PlanForm loading={state.status === 'loading'} onSubmit={handleSubmit} />
+        <PlanForm loading={state.status === 'loading'} preset={preset} onSubmit={handleSubmit} />
 
         <section className="sidebar__results" aria-live="polite">
-          {state.status === 'error' && (
-            <Notice kind="error" title="Could not plan the trip">
-              {state.message}
-            </Notice>
-          )}
-          {state.status === 'idle' && (
-            <Notice kind="empty" title="No trip planned yet">
-              Enter an origin, a destination and a departure time, then press Plan routes to compare the three
-              route options.
-            </Notice>
-          )}
-          {plan && selectedRouteId && (
+          {state.status === 'idle' && <EmptyState onPick={setPreset} />}
+          {state.status === 'error' && <ErrorState message={state.message} onRetry={retry} />}
+          {state.status === 'loading' && <RouteSkeletons />}
+          {state.status !== 'loading' && plan && selectedRouteId && (
             <>
               <h2>{sortedRoutes.length} routes, best first</h2>
               <RouteList

@@ -28,32 +28,36 @@
 .heat-controls {
   position: absolute;
   z-index: 1000;
-  padding: 10px 12px;
-  font-size: 12px;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-xs);
   color: var(--text);
-  background: rgb(255 255 255 / 0.94);
+  background: rgb(255 255 255 / 0.96);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
 }
 
 .map-legend {
-  top: 12px;
-  right: calc(12px + var(--drawer-offset, 0px));
+  top: var(--space-3);
+  right: calc(var(--space-3) + var(--drawer-offset, 0px));
   transition: right 220ms var(--ease-out);
+}
+
+.map-legend strong {
+  color: var(--ink);
 }
 
 .map-legend ul {
   padding: 0;
-  margin: 6px 0 0;
+  margin: var(--space-2) 0 0;
   list-style: none;
 }
 
 .map-legend li {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-top: 3px;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
 }
 
 .map-legend__dot {
@@ -61,15 +65,15 @@
   height: 10px;
   border: 1.5px solid #fff;
   border-radius: 50%;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25);
+  box-shadow: 0 0 0 1px rgb(15 23 42 / 0.25);
 }
 
 .heat-controls {
   bottom: 28px;
-  left: 12px;
+  left: var(--space-3);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
   width: min(460px, calc(100% - 24px - var(--drawer-offset, 0px)));
   transition: width 220ms var(--ease-out);
 }
@@ -77,26 +81,41 @@
 .heat-controls__row {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .heat-controls__toggle {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
   font-weight: 600;
+  color: var(--ink);
 }
 
-.heat-controls button {
-  padding: 4px 12px;
-  font: inherit;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 6px;
+.heat-controls__toggle input {
+  accent-color: var(--accent);
+}
+
+.heat-controls__play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: #fff;
+  background: var(--accent);
+  border: 0;
+  border-radius: 50%;
   cursor: pointer;
 }
 
-.heat-controls button:disabled,
+.heat-controls__play:hover:not(:disabled) {
+  background: var(--accent-strong);
+}
+
+.heat-controls__play:disabled,
 .heat-controls input:disabled {
   cursor: not-allowed;
   opacity: 0.5;
@@ -104,13 +123,74 @@
 
 .heat-controls__time {
   margin-left: auto;
+  font-size: var(--text-sm);
   font-weight: 600;
+  color: var(--ink);
   white-space: nowrap;
 }
 
+/* Slider: the part before the thumb is filled with the accent (--fill is set from the hour). */
 .heat-controls input[type='range'] {
+  display: block;
   width: 100%;
-  accent-color: var(--accent);
+  height: 18px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+}
+
+.heat-controls input[type='range']::-webkit-slider-runnable-track {
+  height: 6px;
+  background: linear-gradient(to right, var(--accent) var(--fill, 0%), var(--border) var(--fill, 0%));
+  border-radius: 3px;
+}
+
+.heat-controls input[type='range']::-moz-range-track {
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+}
+
+.heat-controls input[type='range']::-moz-range-progress {
+  height: 6px;
+  background: var(--accent);
+  border-radius: 3px;
+}
+
+.heat-controls input[type='range']::-webkit-slider-thumb {
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  background: var(--accent);
+  border: 3px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px rgb(15 23 42 / 0.4);
+  appearance: none;
+}
+
+.heat-controls input[type='range']::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  background: var(--accent);
+  border: 3px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px rgb(15 23 42 / 0.4);
+}
+
+.heat-controls__ticks {
+  position: relative;
+  height: 14px;
+  margin: 0 9px; /* half the thumb, so ticks line up with the thumb centre */
+  font-size: var(--text-xs);
+  line-height: 14px;
+  color: var(--text-muted);
+}
+
+.heat-controls__ticks span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
 }
 
 .checkpoint-popup {
@@ -152,4 +232,9 @@
 /* Heatmap raster: smooth the one-pixel-per-cell image instead of showing blocks. */
 .leaflet-image-layer.heat-image {
   image-rendering: auto;
+}
+
+/* Leaflet ships its own font stack; keep the app's. */
+.leaflet-container {
+  font-family: inherit;
 }

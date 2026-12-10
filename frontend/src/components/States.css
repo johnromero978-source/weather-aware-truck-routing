@@ -1,0 +1,67 @@
+.state-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.state-panel h2 {
+  margin: 0;
+  font-size: var(--text-md);
+  color: var(--ink);
+}
+
+.state-panel p {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+
+.state-panel--error {
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+}
+
+.state-panel--error h2,
+.state-panel--error p {
+  color: var(--danger-text);
+}
+
+.example-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  padding: 0;
+  margin: var(--space-2) 0 0;
+  list-style: none;
+}
+
+.example-button,
+.secondary-button {
+  padding: var(--space-2) var(--space-3);
+  color: var(--accent);
+  font-weight: 600;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition:
+    border-color 120ms,
+    background 120ms;
+}
+
+.example-button {
+  width: 100%;
+}
+
+.example-button:hover,
+.secondary-button:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
