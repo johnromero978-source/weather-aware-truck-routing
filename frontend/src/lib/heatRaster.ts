@@ -17,12 +17,11 @@ export interface HeatGrid {
 type Rgba = [number, number, number, number]
 
 /**
- * Maps points that are centres of a regular grid onto pixels. The backend samples
- * a fixed 0.25 degree grid, so one pixel per cell is exact (no interpolation of
- * positions). Coordinates may be rounded to 2 decimals, hence the rounding of
- * the cell offsets instead of assuming exact multiples.
+ * Maps points that are centres of a regular grid (`cellDeg` degrees, sent by the
+ * backend) onto grid cells. Coordinates may be rounded to 2 decimals, hence the
+ * rounding of the cell offsets instead of assuming exact multiples.
  */
-export function gridOf(points: readonly LatLon[], cellDeg = 0.25): HeatGrid {
+export function gridOf(points: readonly LatLon[], cellDeg: number): HeatGrid {
   const lats = points.map(([lat]) => lat)
   const lons = points.map(([, lon]) => lon)
   const minLat = Math.min(...lats)
@@ -80,19 +79,71 @@ export function indexToRgba(index: number): Rgba {
   ]
 }
 
+/** Image pixels per grid cell. Enough for smooth gradients while the 49 images stay small. */
+export const RASTER_SCALE = 8
+
+export interface HeatRaster {
+  grid: HeatGrid
+  /** Image size in pixels: `cols * scale` by `rows * scale`. */
+  width: number
+  height: number
+  /** One RGBA buffer (width * height * 4) per forecast hour. */
+  frames: Uint8ClampedArray[]
+}
+
 /**
- * One RGBA buffer (rows * cols * 4) per forecast hour. Building them up front
- * lets the slider swap a ready-made image instead of recomputing anything.
+ * For every image pixel, the four surrounding cell centres and their bilinear weights.
+ * It depends only on the grid, so it is computed once and reused for all 49 hours.
+ * Cells outside the grid get index -1 and count as calm, so the corridor fades out at its edges.
  */
-export function buildHourFrames(heatmap: Heatmap): { grid: HeatGrid; frames: Uint8ClampedArray[] } {
-  const grid = gridOf(heatmap.points)
+function bilinearTaps(grid: HeatGrid, scale: number) {
+  const width = grid.cols * scale
+  const height = grid.rows * scale
+  const cells = new Int32Array(width * height * 4)
+  const weights = new Float32Array(width * height * 4)
+  const cellAt = (row: number, col: number) =>
+    row < 0 || col < 0 || row >= grid.rows || col >= grid.cols ? -1 : row * grid.cols + col
+  for (let y = 0; y < height; y++) {
+    const v = (y + 0.5) / scale - 0.5 // position in cell units; integers are cell centres
+    const r0 = Math.floor(v)
+    const fy = v - r0
+    for (let x = 0; x < width; x++) {
+      const u = (x + 0.5) / scale - 0.5
+      const c0 = Math.floor(u)
+      const fx = u - c0
+      const k = (y * width + x) * 4
+      cells.set([cellAt(r0, c0), cellAt(r0, c0 + 1), cellAt(r0 + 1, c0), cellAt(r0 + 1, c0 + 1)], k)
+      weights.set([(1 - fx) * (1 - fy), fx * (1 - fy), (1 - fx) * fy, fx * fy], k)
+    }
+  }
+  return { width, height, cells, weights }
+}
+
+/**
+ * Builds one image per forecast hour. The weather index is interpolated between cell centres
+ * before it is coloured, so the gradient is smooth and every pixel still uses the legend's
+ * colour for its own value (blending colours instead would invent shades the legend lacks).
+ * Building all hours up front lets the slider swap a ready-made image instead of computing.
+ */
+export function buildHourFrames(heatmap: Heatmap, scale = RASTER_SCALE): HeatRaster {
+  const grid = gridOf(heatmap.points, heatmap.cell_deg)
+  const { width, height, cells, weights } = bilinearTaps(grid, scale)
+  const values = new Float32Array(grid.rows * grid.cols)
   const frames: Uint8ClampedArray[] = []
   for (let hour = 0; hour < heatmap.hours; hour++) {
-    const buffer = new Uint8ClampedArray(grid.rows * grid.cols * 4)
-    grid.cellIndex.forEach((pixel, i) => {
-      buffer.set(indexToRgba(heatmap.scores[i]?.[hour] ?? 0), pixel * 4)
+    values.fill(0)
+    grid.cellIndex.forEach((cell, i) => {
+      values[cell] = heatmap.scores[i]?.[hour] ?? 0
     })
+    const buffer = new Uint8ClampedArray(width * height * 4)
+    for (let p = 0; p < width * height; p++) {
+      let index = 0
+      for (let t = p * 4; t < p * 4 + 4; t++) {
+        if (cells[t] >= 0) index += values[cells[t]] * weights[t]
+      }
+      if (index >= MIN_VISIBLE_INDEX) buffer.set(indexToRgba(index), p * 4)
+    }
     frames.push(buffer)
   }
-  return { grid, frames }
+  return { grid, width, height, frames }
 }

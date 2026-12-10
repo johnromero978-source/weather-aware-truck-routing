@@ -134,6 +134,23 @@ def test_heatmap_points_sit_on_a_regular_grid(apis, departure):
     assert len({tuple(point) for point in points}) == len(points)
 
 
+def test_heatmap_reports_its_cell_size(apis, departure):
+    assert plan(departure)["heatmap"]["cell_deg"] == planner.HEATMAP_CELL_DEG
+
+
+def test_heatmap_corridor_has_no_holes_along_any_route(apis, departure):
+    result = plan(departure, interval=10)
+    cells = {tuple(point) for point in result["heatmap"]["points"]}
+    size = planner.HEATMAP_CELL_DEG
+
+    def cell_of(lat, lon):
+        return (round(lat / size) * size, round(lon / size) * size)
+
+    for route in result["routes"]:
+        for checkpoint in route["checkpoints"]:
+            assert cell_of(checkpoint["lat"], checkpoint["lon"]) in cells
+
+
 def test_pads_to_three_routes_with_via_points(apis, departure):
     apis.alternatives = 1
     routes = plan(departure)["routes"]

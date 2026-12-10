@@ -87,12 +87,13 @@ from mile 340."_
 
 The heatmap is weather only (no load rules), so it describes the corridor, not the truck.
 
-- **Data, once per plan:** the backend covers every route plus 20 miles to each side with a fixed 0.25° grid (about
-  17 miles, at most 250 cells) and returns a value for each cell and each hour 0–48. The value is a continuous index
+- **Data, once per plan:** the backend covers every route plus 30 miles to each side with a fixed 0.5° grid (about
+  35 miles, about the resolution of a 2-day forecast) and returns a value for each cell and each hour 0–48. The value is a continuous index
   from 0 to 4: the whole part is the risk level, the fraction is how far into that level the weather is (30 mph of wind
   is 1.5). Calm weather (below 0.4) is not drawn.
-- **Rendering:** because the cells form a regular grid, each hour becomes a small image (one pixel per cell) in the
-  legend's colours, scaled up and smoothed by the browser. All 49 images are built when the plan arrives.
+- **Rendering:** because the cells form a regular grid, each hour becomes a small image. The index is interpolated
+  between cell centres (bilinear, 8 pixels per cell) and only then coloured, so the gradient is smooth and every pixel
+  uses the legend's colour for its own value. All 49 images are built once when the plan arrives (about 0.2 s).
 - **Moving the slider** swaps one image URL. No request, no React re-render of the map, routes or markers. Play
   animates the hours at 4 frames per second.
 
@@ -105,7 +106,7 @@ The heatmap is weather only (no load rules), so it describes the corridor, not t
 - **Distance:** summed with the haversine formula along the route geometry.
 - **Weather time:** the forecast hour nearest to the ETA. Forecasts reach about two weeks, so later departures are
   rejected with a clear message.
-- **Rate limits:** Open-Meteo's free tier allows 600 locations a minute; one plan uses about 300. Weather is cached
+- **Rate limits:** Open-Meteo's free tier allows 600 locations a minute; one plan uses about 150. Weather is cached
   per grid cell for 30 minutes, so repeated plans in the same area are fast and free.
 - **Free hosting:** the Render free instance sleeps after 15 idle minutes; the first request after that takes longer.
 

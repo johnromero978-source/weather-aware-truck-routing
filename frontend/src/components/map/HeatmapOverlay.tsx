@@ -17,7 +17,7 @@ interface HeatmapOverlayProps {
 export function HeatmapOverlay({ heatmap }: HeatmapOverlayProps) {
   const { grid, urls } = useMemo(() => {
     const raster = buildHourFrames(heatmap)
-    return { grid: raster.grid, urls: framesToDataUrls(raster.grid, raster.frames) }
+    return { grid: raster.grid, urls: framesToDataUrls(raster) }
   }, [heatmap])
   const [visible, setVisible] = useState(true)
   const { hour, playing, togglePlaying, selectHour } = useHourPlayback(heatmap.hours, heatmap)

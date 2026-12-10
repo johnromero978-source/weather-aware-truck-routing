@@ -6,9 +6,9 @@ from datetime import datetime, timedelta, timezone
 from . import geo, risk, services
 
 HEATMAP_HOURS = 49  # scores for hour 0 .. 48 after the departure hour
-HEATMAP_SPACING_MI = 15  # corridor points along each route
-HEATMAP_SIDE_MI = 20  # plus one point this far to each side of the route
-HEATMAP_CELL_DEG = 0.25  # corridor points snap to this grid (about 17 miles); one weather lookup per cell
+HEATMAP_SPACING_MI = 10  # sample the corridor every 10 miles along each route
+HEATMAP_SIDE_MI = (15, 30)  # and this far to each side, so the corridor is about 60 miles wide
+HEATMAP_CELL_DEG = 0.5  # samples snap to this grid (about 35 miles); one weather lookup per cell
 HEATMAP_MAX_POINTS = 250  # Open-Meteo bills each location as one call (600 a minute on the free tier)
 GEOMETRY_MIN_SPACING_MI = 0.5  # the drawn line does not need every OSRM vertex
 MAX_FORECAST_DAYS = 15  # Open-Meteo forecasts reach about 16 days ahead
@@ -195,7 +195,7 @@ def _corridor_points(routes):
             behind = geo.point_at_mile(geometry, cumulative, mile - 5)
             ahead = geo.point_at_mile(geometry, cumulative, mile + 5)
             center = geo.point_at_mile(geometry, cumulative, mile)
-            for side in (0, HEATMAP_SIDE_MI, -HEATMAP_SIDE_MI):
+            for side in (0, *HEATMAP_SIDE_MI, *(-s for s in HEATMAP_SIDE_MI)):
                 point = geo.side_point(behind, ahead, center, side) if side else center
                 cells.add((round(point[0] / HEATMAP_CELL_DEG), round(point[1] / HEATMAP_CELL_DEG)))
     points = [(row * HEATMAP_CELL_DEG, col * HEATMAP_CELL_DEG) for row, col in sorted(cells)]
@@ -212,6 +212,7 @@ def _heatmap(points, series_list, start):
     return {
         "start": _iso(start),
         "hours": HEATMAP_HOURS,
+        "cell_deg": HEATMAP_CELL_DEG,
         "points": [[round(lat, 2), round(lon, 2)] for lat, lon in points],
         "scores": scores,
     }

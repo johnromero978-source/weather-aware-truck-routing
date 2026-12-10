@@ -13,7 +13,7 @@ describe('gridOf', () => {
     [33.0, -97.0],
     [33.25, -96.5],
     [32.75, -97.25],
-  ])
+  ], 0.25)
 
   it('bounds the outer cell edges', () => {
     expect(grid.south).toBeCloseTo(32.625)
@@ -34,7 +34,7 @@ describe('gridOf', () => {
   })
 
   it('tolerates coordinates rounded to two decimals', () => {
-    const g = gridOf([[33.33, -97.17], [33.58, -96.92]].map(([a, b]) => [a, b] as [number, number]))
+    const g = gridOf([[33.33, -97.17], [33.58, -96.92]].map(([a, b]) => [a, b] as [number, number]), 0.25)
     expect(g.rows).toBe(2)
     expect(g.cols).toBe(2)
   })
@@ -81,6 +81,7 @@ describe('buildHourFrames', () => {
   const heatmap: Heatmap = {
     start: '2026-12-12T14:00:00Z',
     hours: 2,
+    cell_deg: 0.25,
     points: [
       [33.25, -97.0],
       [33.0, -97.25],
@@ -90,7 +91,7 @@ describe('buildHourFrames', () => {
       [0.2, 4],
     ],
   }
-  const { grid, frames } = buildHourFrames(heatmap)
+  const { grid, frames } = buildHourFrames(heatmap, 1)
 
   it('builds one RGBA buffer per hour', () => {
     expect(frames).toHaveLength(2)
@@ -104,5 +105,47 @@ describe('buildHourFrames', () => {
     expect(frames[0][p1 + 3]).toBe(0)
     expect(Array.from(frames[1].slice(p1, p1 + 4))).toEqual(indexToRgba(4))
     expect(frames[1][p0 + 3]).toBe(0)
+  })
+})
+
+describe('buildHourFrames with interpolation', () => {
+  // Two identical rows of two cells: index 2 in the west cells, 0 in the east cells.
+  // Row 1 of the image lies between the two rows, so only the west-east blend shows.
+  const heatmap: Heatmap = {
+    start: '2026-12-12T14:00:00Z',
+    hours: 1,
+    cell_deg: 0.5,
+    points: [
+      [33.5, -97.0],
+      [33.5, -96.5],
+      [33.0, -97.0],
+      [33.0, -96.5],
+    ],
+    scores: [[2], [0], [2], [0]],
+  }
+  const raster = buildHourFrames(heatmap, 2)
+  const pixel = (x: number, y = 1) => {
+    const p = (y * raster.width + x) * 4
+    return Array.from(raster.frames[0].slice(p, p + 4))
+  }
+
+  it('scales the image by the given factor', () => {
+    expect(raster.width).toBe(4)
+    expect(raster.height).toBe(4)
+    expect(raster.frames[0].length).toBe(4 * 4 * 4)
+  })
+
+  it('blends the index between neighbouring cell centres', () => {
+    expect(pixel(1)).toEqual(indexToRgba(1.5)) // a quarter of the way from the west centre
+    expect(pixel(2)).toEqual(indexToRgba(0.5)) // three quarters of the way
+  })
+
+  it('fades to calm past the outer cells', () => {
+    expect(pixel(0)).toEqual(indexToRgba(1.5)) // a quarter cell beyond the west centre, towards nothing
+  })
+
+  it('uses the cell size sent by the backend', () => {
+    expect(raster.grid.cols).toBe(2)
+    expect(raster.grid.west).toBeCloseTo(-97.25)
   })
 })

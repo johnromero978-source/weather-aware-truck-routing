@@ -14,11 +14,10 @@ interface HeatLayerProps {
 
 /**
  * Renders the weather heatmap as a single image overlay stretched over the grid.
- * The grid is regular, so one pixel per cell is exact; the browser's smoothing
- * blends neighbouring cells instead of leaving blocks. Colour and transparency
+ * Each image is already interpolated between cell centres (see buildHourFrames). Colour and transparency
  * live in the pixels (same colours as the legend), so the overlay itself is fully
  * opaque. Note: the image is aligned in lat/lon while the map is Web Mercator, so
- * it is stretched slightly towards the poles (negligible over a 0.25 degree grid).
+ * it is stretched slightly towards the poles (a few pixels over a corridor-sized image).
  * Changing the hour only swaps the image URL, at most once per animation frame.
  */
 export function HeatLayer({ grid, urls, hour, visible }: HeatLayerProps) {

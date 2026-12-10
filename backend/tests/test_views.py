@@ -72,7 +72,7 @@ def test_plan_success_matches_the_contract(apis, departure):
                          "recommended_route_id", "routes", "heatmap"}
     assert set(data["routes"][0]) == {"id", "label", "rank", "recommended", "distance_mi", "duration_h", "arrival",
                                       "geometry", "checkpoints", "miles_by_risk", "avg_risk", "summary"}
-    assert set(data["heatmap"]) == {"start", "hours", "points", "scores"}
+    assert set(data["heatmap"]) == {"start", "hours", "cell_deg", "points", "scores"}
     assert data["departure"] == departure.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 

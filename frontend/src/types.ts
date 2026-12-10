@@ -63,6 +63,8 @@ export interface Heatmap {
   start: string
   /** Number of hourly frames (49 for hours 0..48). */
   hours: number
+  /** Size in degrees of the regular grid whose cell centres are `points`. */
+  cell_deg: number
   points: LatLon[]
   /**
    * scores[i][h] is the weather-only risk index (0-4, one decimal) at points[i], h hours after start.
