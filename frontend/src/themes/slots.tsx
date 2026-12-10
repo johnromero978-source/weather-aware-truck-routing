@@ -1,6 +1,7 @@
 import type { ComponentType, ReactNode } from 'react'
 import type { Checkpoint, Route } from '../types'
 import type { ThemeName } from './index'
+import { boardSlots } from './board'
 import { interstateSlots } from './interstate'
 import { ticketSlots } from './ticket'
 import { useTheme } from './useTheme'
@@ -60,7 +61,7 @@ const NO_SLOTS: ThemeSlots = {}
 const SLOTS: Record<ThemeName, ThemeSlots> = {
   ticket: ticketSlots,
   interstate: interstateSlots,
-  board: {},
+  board: boardSlots,
 }
 
 export function useThemeSlots(): ThemeSlots {
