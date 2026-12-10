@@ -8,8 +8,8 @@ from . import geo, risk, services
 HEATMAP_HOURS = 49  # scores for hour 0 .. 48 after the departure hour
 HEATMAP_SPACING_MI = 15  # corridor points along each route
 HEATMAP_SIDE_MI = 20  # plus one point this far to each side of the route
-HEATMAP_CELL_DEG = 0.2  # corridor points sharing a cell are merged
-HEATMAP_MAX_POINTS = 600
+HEATMAP_CELL_DEG = 0.25  # corridor points snap to this grid (about 17 miles); one weather lookup per cell
+HEATMAP_MAX_POINTS = 250  # Open-Meteo bills each location as one call (600 a minute on the free tier)
 GEOMETRY_MIN_SPACING_MI = 0.5  # the drawn line does not need every OSRM vertex
 MAX_FORECAST_DAYS = 15  # Open-Meteo forecasts reach about 16 days ahead
 ROUTE_LABELS = "ABC"
@@ -182,8 +182,12 @@ def _cause(checkpoint):
 
 
 def _corridor_points(routes):
-    """Points along every route and to both sides of it, merged on a coarse grid, capped in number."""
-    cells = {}
+    """Grid cells along every route and to both sides of it, as cell centres, capped in number.
+
+    Snapping to a fixed grid keeps the heatmap evenly spaced and lets later plans in the same area
+    reuse cached weather.
+    """
+    cells = set()
     for route in routes:
         geometry, cumulative, distance = route["geometry"], route["cumulative"], route["distance_mi"]
         miles = [m for m in range(0, int(distance), HEATMAP_SPACING_MI)] + [distance]
@@ -193,17 +197,16 @@ def _corridor_points(routes):
             center = geo.point_at_mile(geometry, cumulative, mile)
             for side in (0, HEATMAP_SIDE_MI, -HEATMAP_SIDE_MI):
                 point = geo.side_point(behind, ahead, center, side) if side else center
-                cell = (round(point[0] / HEATMAP_CELL_DEG), round(point[1] / HEATMAP_CELL_DEG))
-                cells.setdefault(cell, point)
-    points = list(cells.values())
+                cells.add((round(point[0] / HEATMAP_CELL_DEG), round(point[1] / HEATMAP_CELL_DEG)))
+    points = [(row * HEATMAP_CELL_DEG, col * HEATMAP_CELL_DEG) for row, col in sorted(cells)]
     stride = math.ceil(len(points) / HEATMAP_MAX_POINTS)
     return points[::stride]
 
 
 def _heatmap(points, series_list, start):
-    """Weather-only risk score for each corridor point and each hour after `start`."""
+    """Weather-only risk index (0-4, one decimal) for each corridor point and each hour after `start`."""
     scores = [
-        [risk.weather_score(*_weather(series, start + timedelta(hours=h))) for h in range(HEATMAP_HOURS)]
+        [round(risk.weather_index(*_weather(series, start + timedelta(hours=h))), 1) for h in range(HEATMAP_HOURS)]
         for series in series_list
     ]
     return {

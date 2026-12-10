@@ -64,7 +64,7 @@ The React app calls one endpoint on the Django backend. Both sides follow this d
     "start": "2026-12-12T14:00:00Z",
     "hours": 49,
     "points": [[32.78, -96.80], [33.10, -97.20]],
-    "scores": [[0, 0, 1], [0, 1, 1]]
+    "scores": [[0.0, 0.4, 1.2], [0.3, 1.0, 1.6]]
   }
 }
 ```
@@ -81,7 +81,8 @@ The React app calls one endpoint on the Django backend. Both sides follow this d
 - **`miles_by_risk`**: each checkpoint covers the miles from the previous checkpoint (or the start) up to itself. The last stretch, from the last checkpoint to the destination, takes the level of a checkpoint placed at the destination. Totals add up to `distance_mi`.
 - **`avg_risk`**: the mean score, weighted by those miles.
 - **Ranking** sorts ascending by `no_travel` miles, then `severe` miles, then `high` miles, then `avg_risk`, then `duration_h`. The PDF does not mention No Travel; we treat it as worse than Severe.
-- **`heatmap.scores[i][h]`**: the weather risk score at `points[i]`, `h` hours after `start`, with `h` from 0 to 48. It uses weather only, without the load rules, so the map is independent of the truck.
+- **`heatmap.scores[i][h]`**: the weather risk index at `points[i]`, `h` hours after `start`, with `h` from 0 to 48. It is a number from 0 to 4 with one decimal: the whole part is the risk level score, and the fraction is how far the weather has moved through that level (wind of 30 mph gives 1.5). It uses weather only, without the load rules, so the map is independent of the truck.
+- **`heatmap.points`** are the centres of a 0.25° grid (about 17 miles) covering every route and 20 miles to each side, at most 250 points.
 
 ### Errors
 

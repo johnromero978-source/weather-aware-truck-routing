@@ -79,6 +79,36 @@ def weather_score(wind_mph, rain_in_hr, snow_in_hr):
     )
 
 
+# Where each level starts, for low .. no_travel. Used to place a value inside its level.
+_LEVEL_STARTS = {
+    "wind": (0, 25, 35, 45, 55),
+    "rain": (0, 0.10, 0.25, 0.50, 1.00),
+    "snow": (0, 0.5, 1.0, 2.0, 3.0),
+}
+
+
+def _index(value, level, starts):
+    """Level score plus how far `value` has moved through that level (0 .. 0.99)."""
+    k = score(level)
+    if k == len(LEVELS) - 1:
+        return float(k)
+    fraction = (value - starts[k]) / (starts[k + 1] - starts[k])
+    return k + min(max(fraction, 0.0), 0.99)
+
+
+def weather_index(wind_mph, rain_in_hr, snow_in_hr):
+    """Continuous weather-only risk from 0 to 4 for the heatmap. Its whole part is `weather_score`.
+
+    Wind of 30 mph gives 1.5: moderate, halfway to high. This lets the map show weather building
+    up before it crosses a threshold, instead of jumping between five flat colours.
+    """
+    return max(
+        _index(wind_mph, wind_level(wind_mph), _LEVEL_STARTS["wind"]),
+        _index(rain_in_hr, rain_level(rain_in_hr), _LEVEL_STARTS["rain"]),
+        _index(snow_in_hr, snow_level(snow_in_hr), _LEVEL_STARTS["snow"]),
+    )
+
+
 def miles_by_risk(segments):
     """Add up miles per level. `segments` is a list of (miles, level) pairs."""
     totals = {level: 0.0 for level in LEVELS}

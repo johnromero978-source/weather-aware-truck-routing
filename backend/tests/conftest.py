@@ -55,6 +55,7 @@ class FakeApis:
         self.weather = lambda lat, lon: (10.0, 0.0, 0.0)  # calm everywhere
         self.alternatives = 2  # how many routes OSRM returns on its own
         self.weather_requests = 0
+        self.weather_locations = 0  # Open-Meteo bills each location as one call
         rsps.add_callback(responses.GET, services.NOMINATIM_URL, callback=self._nominatim)
         rsps.add_callback(responses.GET, re.compile(r"https://router\.project-osrm\.org/.*"), callback=self._osrm)
         rsps.add_callback(responses.GET, services.OPEN_METEO_URL, callback=self._open_meteo)
@@ -81,6 +82,7 @@ class FakeApis:
         query = parse_qs(urlsplit(request.url).query)
         lats = [float(x) for x in query["latitude"][0].split(",")]
         lons = [float(x) for x in query["longitude"][0].split(",")]
+        self.weather_locations += len(lats)
         first = datetime.fromisoformat(query["start_date"][0]).replace(tzinfo=timezone.utc)
         last = datetime.fromisoformat(query["end_date"][0]).replace(tzinfo=timezone.utc) + timedelta(hours=23)
         times = [int((first + timedelta(hours=h)).timestamp()) for h in range(int((last - first).total_seconds() // 3600) + 1)]

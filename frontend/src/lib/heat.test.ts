@@ -30,6 +30,11 @@ describe('buildHourlyHeat', () => {
     ])
   })
 
+  it('hides near-calm weather but keeps a fractional index', () => {
+    const fractional: Heatmap = { ...heatmap, hours: 1, scores: [[0.3], [1.5]] }
+    expect(buildHourlyHeat(fractional)[0]).toEqual([[33.1, -97.2, 0.375]])
+  })
+
   it('treats missing score rows or hours as zero', () => {
     const sparse: Heatmap = { ...heatmap, scores: [[1]] }
     const frames = buildHourlyHeat(sparse)

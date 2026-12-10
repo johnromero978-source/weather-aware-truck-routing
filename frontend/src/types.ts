@@ -64,7 +64,10 @@ export interface Heatmap {
   /** Number of hourly frames (49 for hours 0..48). */
   hours: number
   points: LatLon[]
-  /** scores[i][h] is the weather risk score (0-4) at points[i], h hours after start. */
+  /**
+   * scores[i][h] is the weather-only risk index (0-4, one decimal) at points[i], h hours after start.
+   * Its whole part is the risk level score; the fraction is how far the weather is into that level.
+   */
   scores: number[][]
 }
 

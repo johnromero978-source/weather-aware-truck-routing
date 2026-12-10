@@ -95,7 +95,7 @@ def test_checkpoint_fields_follow_the_contract(apis, departure):
     assert checkpoint["score"] == risk.score("severe")
 
 
-def test_heatmap_shape_and_weather_only_scores(apis, departure):
+def test_heatmap_shape_and_weather_only_index(apis, departure):
     apis.weather = lambda lat, lon: (40.0, 0.0, 0.0)
     heatmap = plan(departure, load_lb=80_000)["heatmap"]
 
@@ -103,7 +103,7 @@ def test_heatmap_shape_and_weather_only_scores(apis, departure):
     assert 0 < len(heatmap["points"]) <= 600
     assert len(heatmap["scores"]) == len(heatmap["points"])
     assert all(len(row) == 49 for row in heatmap["scores"])
-    assert {score for row in heatmap["scores"] for score in row} == {2}  # high; load rules ignored
+    assert {score for row in heatmap["scores"] for score in row} == {2.5}  # high, halfway; load rules ignored
     assert heatmap["start"].endswith(":00:00Z")
 
 
@@ -114,6 +114,24 @@ def test_weather_is_requested_in_few_batched_calls_and_cached(apis, departure):
 
     assert 1 <= first <= 6
     assert apis.weather_requests == first  # second plan is served from the cache
+
+
+def test_one_plan_stays_well_inside_the_open_meteo_minute_limit(apis, departure):
+    plan(departure)
+
+    # The free tier allows 600 locations a minute; one plan must leave room for a second one.
+    assert apis.weather_locations <= 300
+
+
+def test_heatmap_points_sit_on_a_regular_grid(apis, departure):
+    points = plan(departure)["heatmap"]["points"]
+
+    def on_grid(value):
+        steps = value / planner.HEATMAP_CELL_DEG
+        return abs(steps - round(steps)) < 1e-6
+
+    assert all(on_grid(lat) and on_grid(lon) for lat, lon in points)
+    assert len({tuple(point) for point in points}) == len(points)
 
 
 def test_pads_to_three_routes_with_via_points(apis, departure):

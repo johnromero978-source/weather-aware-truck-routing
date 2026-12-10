@@ -161,3 +161,28 @@ def test_ranking_order_is_no_travel_then_severe_then_high_then_avg_then_duration
     }
     ordered = sorted(routes, key=lambda name: risk.ranking_key(routes[name]))
     assert ordered == ["best", "duration", "avg_risk", "high_miles", "severe_miles", "no_travel_miles"]
+
+
+@pytest.mark.parametrize(
+    "wind, rain, snow, expected",
+    [
+        (0, 0, 0, 0.0),
+        (12.5, 0, 0, 0.5),  # halfway to moderate wind
+        (25, 0, 0, 1.0),
+        (30, 0, 0, 1.5),
+        (40, 0, 0, 2.5),
+        (55, 0, 0, 4.0),
+        (90, 0, 0, 4.0),  # capped at no travel
+        (0, 0.175, 0, 1.5),  # rain halfway through moderate
+        (0, 0.75, 0, 3.5),
+        (0, 0, 1.5, 2.5),  # snow halfway through high
+        (30, 0.75, 0.2, 3.5),  # the worst hazard wins
+    ],
+)
+def test_weather_index_interpolates_inside_each_level(wind, rain, snow, expected):
+    assert risk.weather_index(wind, rain, snow) == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("wind", [0, 10, 24.9, 25, 34.9, 35, 44.9, 45, 54.9, 55, 70])
+def test_weather_index_whole_part_is_the_wind_level(wind):
+    assert int(risk.weather_index(wind, 0, 0)) == risk.weather_score(wind, 0, 0)
