@@ -41,11 +41,16 @@
   background: var(--sign-green-lit);
 }
 
-/* The selected sign is ringed in the colour its line has on the map. */
+/* The selected sign is ringed in black. */
 .route-card--selected .route-card__sign {
   box-shadow:
     0 0 0 3px var(--sign-white),
-    0 0 0 6px var(--route);
+    0 0 0 6px var(--sign-black);
+}
+
+/* Keep the focus ring outside the selection ring. */
+.route-card--selected:focus-visible {
+  outline-offset: 9px;
 }
 
 .route-card__top {

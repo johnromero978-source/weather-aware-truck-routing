@@ -28,7 +28,6 @@ function setup(target = other, props: Partial<Parameters<typeof RouteDrawer>[0]>
     <RouteDrawer
       route={target}
       routes={routes}
-      color="#0d9488"
       open
       activeMile={null}
       onClose={onClose}
@@ -66,7 +65,7 @@ describe('RouteDrawer', () => {
     const trigger = document.createElement('button')
     document.body.append(trigger)
     trigger.focus()
-    const props = { route: other, routes, color: '#000', activeMile: null, onClose: vi.fn(), onFocusCheckpoint: vi.fn() }
+    const props = { route: other, routes, activeMile: null, onClose: vi.fn(), onFocusCheckpoint: vi.fn() }
     const { rerender } = render(<RouteDrawer {...props} open />)
     expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(true)
     rerender(<RouteDrawer {...props} open={false} />)

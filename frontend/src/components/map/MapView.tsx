@@ -7,8 +7,8 @@ import { CheckpointMarkers } from './CheckpointMarkers'
 import { EndpointMarkers } from './EndpointMarkers'
 import { FitBounds } from './FitBounds'
 import { HeatmapOverlay } from './HeatmapOverlay'
-import { RiskLegend } from './RiskLegend'
-import { RoutePolyline } from './RoutePolyline'
+import { MapLegend } from './MapLegend'
+import { RouteLines } from './RoutePolyline'
 import './MapView.css'
 
 const US_CENTER: LatLon = [39.5, -98.35]
@@ -16,7 +16,6 @@ const US_CENTER: LatLon = [39.5, -98.35]
 interface MapViewProps {
   plan: PlanResponse | null
   selectedRouteId: string | null
-  routeColors: Record<string, string>
   focusedCheckpoint: FocusedCheckpoint | null
   onSelectRoute: (routeId: string) => void
   /** A click on the map background (not on a route or marker). */
@@ -35,7 +34,6 @@ function BackgroundClick({ onClick }: { onClick: () => void }) {
 export const MapView = memo(function MapView({
   plan,
   selectedRouteId,
-  routeColors,
   focusedCheckpoint,
   onSelectRoute,
   onBackgroundClick,
@@ -51,15 +49,7 @@ export const MapView = memo(function MapView({
       {plan && (
         <>
           <FitBounds points={fitPoints} />
-          {plan.routes.map((route) => (
-            <RoutePolyline
-              key={route.id}
-              route={route}
-              color={routeColors[route.id]}
-              selected={route.id === selectedRouteId}
-              onSelect={onSelectRoute}
-            />
-          ))}
+          <RouteLines routes={plan.routes} selectedRouteId={selectedRouteId} onSelect={onSelectRoute} />
           {selectedRoute && (
             <CheckpointMarkers
               key={selectedRoute.id}
@@ -69,7 +59,7 @@ export const MapView = memo(function MapView({
           )}
           <EndpointMarkers origin={plan.origin} destination={plan.destination} />
           <HeatmapOverlay heatmap={plan.heatmap} />
-          <RiskLegend />
+          <MapLegend />
         </>
       )}
     </MapContainer>

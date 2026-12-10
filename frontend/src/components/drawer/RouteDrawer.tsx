@@ -24,7 +24,6 @@ interface RouteDrawerProps {
   route: Route
   /** All routes of the plan, used to explain the rank. */
   routes: Route[]
-  color: string
   open: boolean
   activeMile: number | null
   onClose: () => void
@@ -35,7 +34,7 @@ interface RouteDrawerProps {
  * Route details: a right-side slide-over on desktop and a bottom sheet on narrow screens.
  * It is always mounted so it can animate; while closed it is inert and hidden from assistive tech.
  */
-export function RouteDrawer({ route, routes, color, open, activeMile, onClose, onFocusCheckpoint }: RouteDrawerProps) {
+export function RouteDrawer({ route, routes, open, activeMile, onClose, onFocusCheckpoint }: RouteDrawerProps) {
   const titleId = useId()
   const dialogRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
@@ -79,7 +78,7 @@ export function RouteDrawer({ route, routes, color, open, activeMile, onClose, o
         inert={!open}
       >
         <header className="route-drawer__header">
-          <RouteShield letter={routeLetter(route)} color={color} label={route.label} size={34} />
+          <RouteShield letter={routeLetter(route)} label={route.label} size={34} />
           <h2 id={titleId}>{route.label}</h2>
           {route.recommended && <span className="badge">Recommended</span>}
           <button

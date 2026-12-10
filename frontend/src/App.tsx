@@ -10,7 +10,6 @@ import { SidebarHeader } from './components/SidebarHeader'
 import { MapView } from './components/map/MapView'
 import { usePlan } from './hooks/usePlan'
 import type { TripPreset } from './lib/examples'
-import { assignRouteColors } from './lib/routeColors'
 import type { FocusedCheckpoint, PlanRequest } from './types'
 import './App.css'
 
@@ -27,7 +26,6 @@ export default function App() {
   const selectedRouteId = pickedRouteId ?? plan?.recommended_route_id ?? null
 
   const sortedRoutes = useMemo(() => (plan ? [...plan.routes].sort((a, b) => a.rank - b.rank) : []), [plan])
-  const routeColors = useMemo(() => assignRouteColors(sortedRoutes), [sortedRoutes])
 
   // Selecting a route (card or line) also opens its details. These callbacks go to the memoized
   // map, so they must keep the same identity between renders.
@@ -74,7 +72,6 @@ export default function App() {
               <h2>{sortedRoutes.length} routes, best first</h2>
               <RouteList
                 routes={sortedRoutes}
-                colors={routeColors}
                 selectedRouteId={selectedRouteId}
                 onSelect={openRoute}
               />
@@ -87,7 +84,6 @@ export default function App() {
         <MapView
           plan={plan}
           selectedRouteId={selectedRouteId}
-          routeColors={routeColors}
           focusedCheckpoint={focusedCheckpoint}
           onSelectRoute={openRoute}
           onBackgroundClick={closeDrawer}
@@ -96,7 +92,6 @@ export default function App() {
           <RouteDrawer
             route={selectedRoute}
             routes={sortedRoutes}
-            color={routeColors[selectedRoute.id]}
             open={drawerOpen}
             activeMile={focusedCheckpoint?.routeId === selectedRoute.id ? focusedCheckpoint.mile : null}
             onClose={closeDrawer}

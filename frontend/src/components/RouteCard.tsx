@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react'
 import { formatDayTime, formatDuration, formatMiles } from '../lib/format'
 import { routeLetter } from '../lib/routeLetter'
 import type { Route } from '../types'
@@ -9,13 +8,12 @@ import './RouteCard.css'
 
 interface RouteCardProps {
   route: Route
-  color: string
   selected: boolean
   onSelect: (routeId: string) => void
 }
 
 /** A route as a guide sign: shield, name, distance and time plates; the recommended one carries a yellow plate. */
-export function RouteCard({ route, color, selected, onSelect }: RouteCardProps) {
+export function RouteCard({ route, selected, onSelect }: RouteCardProps) {
   return (
     <button
       type="button"
@@ -23,9 +21,9 @@ export function RouteCard({ route, color, selected, onSelect }: RouteCardProps) 
       aria-pressed={selected}
       onClick={() => onSelect(route.id)}
     >
-      <span className="route-card__sign" style={{ '--route': color } as CSSProperties}>
+      <span className="route-card__sign">
         <span className="route-card__top">
-          <RouteShield letter={routeLetter(route)} color={color} label={route.label} />
+          <RouteShield letter={routeLetter(route)} label={route.label} />
           <span className="route-card__name">{route.label}</span>
           <span className="route-card__rank num">#{route.rank}</span>
         </span>
