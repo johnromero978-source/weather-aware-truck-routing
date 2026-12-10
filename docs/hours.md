@@ -11,5 +11,6 @@ Hours are **wall-clock** time spent on the project.
 | 2026-12-10 | 6. README and deploy prep | 0.5 | README, Render blueprint, production-mode check, screenshots |
 | 2026-12-10 | 6. Deploy and live fixes | 0.5 | Render deploy, live smoke test, route cache, map tiles that do not depend on the Referer, keep-warm ping |
 | 2026-12-10 | UI polish (owner feedback) | 0.75 | Route detail panel with checkpoint timeline, visual redesign, pin markers; checked at 1440, 1280 and 390 px |
+| 2026-12-10 | Design directions | 0.8 | Three switchable design variants of the real app for the owner to choose from |
 
-**Total:** 4.05 h of 16 h
+**Total:** 4.85 h of 16 h
