@@ -97,7 +97,7 @@ export function worstSegment(route: Route): WorstSegment | null {
   }
 }
 
-const FACTOR_NOUNS: Record<Factor, string> = { wind: 'wind', rain: 'rain', snow: 'snow', load: 'load rules' }
+export const FACTOR_NOUNS: Record<Factor, string> = { wind: 'wind', rain: 'rain', snow: 'snow', load: 'load rules' }
 
 function ordinal(n: number): string {
   const suffix = n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th'

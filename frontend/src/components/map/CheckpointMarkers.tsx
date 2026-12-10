@@ -1,24 +1,56 @@
-import { CircleMarker, Popup } from 'react-leaflet'
+import type { CircleMarker as LeafletCircleMarker } from 'leaflet'
+import { useEffect, useRef } from 'react'
+import { CircleMarker, Popup, useMap } from 'react-leaflet'
+import { useMapPane } from '../../hooks/useMapPane'
+import { getDrawerInsets } from '../../lib/drawerInsets'
 import { formatDateTime } from '../../lib/format'
 import { RISK_COLORS, RISK_LABELS } from '../../lib/risk'
-import { useMapPane } from '../../hooks/useMapPane'
-import type { Checkpoint } from '../../types'
+import type { Checkpoint, FocusedCheckpoint } from '../../types'
+import { RiskChip } from '../RiskChip'
+
+const FOCUS_ZOOM = 9
 
 interface CheckpointMarkersProps {
   checkpoints: Checkpoint[]
+  /** Checkpoint to fly to and open; a new object (even for the same mile) repeats the move. */
+  focus: FocusedCheckpoint | null
 }
 
-export function CheckpointMarkers({ checkpoints }: CheckpointMarkersProps) {
+export function CheckpointMarkers({ checkpoints, focus }: CheckpointMarkersProps) {
   const pane = useMapPane('checkpoints', 450)
+  const map = useMap()
+  const markers = useRef(new Map<number, LeafletCircleMarker>())
+
+  useEffect(() => {
+    if (!focus) return
+    const marker = markers.current.get(focus.mile)
+    if (!marker) return
+
+    // Aim the map centre so the marker lands in the middle of the part of the map the drawer leaves free.
+    const zoom = Math.max(map.getZoom(), FOCUS_ZOOM)
+    const { right, bottom } = getDrawerInsets(map)
+    const centre = map.unproject(map.project(marker.getLatLng(), zoom).add([right / 2, bottom / 2]), zoom)
+    const openPopup = () => marker.openPopup()
+    map.once('moveend', openPopup)
+    map.flyTo(centre, zoom, { duration: 0.8 })
+    return () => {
+      map.off('moveend', openPopup)
+    }
+  }, [map, focus])
 
   return (
     <>
       {checkpoints.map((checkpoint) => (
         <CircleMarker
           key={checkpoint.mile}
+          ref={(marker) => {
+            if (marker) markers.current.set(checkpoint.mile, marker)
+            else markers.current.delete(checkpoint.mile)
+          }}
           pane={pane}
           center={[checkpoint.lat, checkpoint.lon]}
           radius={6}
+          bubblingMouseEvents={false}
           pathOptions={{
             color: '#ffffff',
             weight: 1.5,
@@ -40,8 +72,8 @@ function CheckpointPopup({ checkpoint }: { checkpoint: Checkpoint }) {
     <div className="checkpoint-popup">
       <strong>Mile {checkpoint.mile}</strong>
       <span className="checkpoint-popup__eta">ETA {formatDateTime(checkpoint.eta)}</span>
-      <span className="checkpoint-popup__risk" style={{ background: RISK_COLORS[checkpoint.risk] }}>
-        {RISK_LABELS[checkpoint.risk]} risk
+      <span>
+        <RiskChip level={checkpoint.risk}>{`${RISK_LABELS[checkpoint.risk]} risk`}</RiskChip>
       </span>
       <dl>
         <dt>Wind</dt>

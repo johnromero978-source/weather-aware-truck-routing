@@ -8,5 +8,5 @@ export default defineConfig({
     // Same-origin API calls in development: /api/plan -> Django on :8000.
     proxy: { '/api': 'http://127.0.0.1:8000' },
   },
-  test: { environment: 'node', include: ['src/**/*.test.ts'] },
+  test: { environment: 'node', include: ['src/**/*.test.{ts,tsx}'] },
 })

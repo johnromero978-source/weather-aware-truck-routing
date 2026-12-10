@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Checkpoint, HazardLevel, MilesByRisk, RiskLevel, Route } from '../types'
+import { checkpoint, route } from '../test/routeFixtures'
 import {
   compareRoutes,
   explainRank,
@@ -11,46 +11,6 @@ import {
   sparklinePath,
   worstSegment,
 } from './routeInsights'
-
-const SCORE: Record<RiskLevel, number> = { low: 0, moderate: 1, high: 2, severe: 3, no_travel: 4 }
-
-function checkpoint(mile: number, over: Partial<Checkpoint> & { wind?: HazardLevel; rain?: HazardLevel; snow?: HazardLevel } = {}): Checkpoint {
-  const { wind = 'low', rain = 'low', snow = 'low', ...rest } = over
-  const risk = rest.risk ?? ([wind, rain, snow].sort((a, b) => SCORE[b] - SCORE[a])[0] as RiskLevel)
-  return {
-    mile,
-    lat: 35,
-    lon: -100,
-    eta: '2026-12-12T14:00:00Z',
-    wind_mph: 10,
-    rain_in_hr: 0,
-    snow_in_hr: 0,
-    levels: { wind, rain, snow },
-    load_rule: null,
-    risk,
-    score: SCORE[risk],
-    ...rest,
-  }
-}
-
-function route(id: string, rank: number, over: Partial<Route> & { miles?: Partial<MilesByRisk> } = {}): Route {
-  const { miles, ...rest } = over
-  return {
-    id,
-    label: `Route ${id.toUpperCase()}`,
-    rank,
-    recommended: rank === 1,
-    distance_mi: 100,
-    duration_h: 2,
-    arrival: '2026-12-12T16:00:00Z',
-    geometry: [],
-    checkpoints: [],
-    miles_by_risk: { low: 100, moderate: 0, high: 0, severe: 0, no_travel: 0, ...miles },
-    avg_risk: 0,
-    summary: '',
-    ...rest,
-  }
-}
 
 describe('explainRank', () => {
   it('praises a recommended route with no high-risk miles and the lowest average risk', () => {

@@ -23,10 +23,12 @@ export function RoutePolyline({ route, color, selected, onSelect }: RoutePolylin
     <Polyline
       ref={ref}
       positions={route.geometry}
+      // A click on the line selects the route and must not reach the map, where it would close the drawer.
+      bubblingMouseEvents={false}
       pathOptions={{
         color,
-        weight: selected ? thickness : thickness - 2,
-        opacity: selected ? 0.95 : 0.35,
+        weight: selected ? thickness + 1 : thickness - 2,
+        opacity: selected ? 1 : 0.25,
         lineJoin: 'round',
       }}
       eventHandlers={{ click: () => onSelect(route.id) }}

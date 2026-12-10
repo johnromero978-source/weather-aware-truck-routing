@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addHours, formatDuration, formatMiles, nextFullHour, toIsoWithOffset, toLocalInputValue } from './format'
+import { addHours, formatDayTime, formatDuration, formatMiles, nextFullHour, toIsoWithOffset, toLocalInputValue } from './format'
 
 describe('format helpers', () => {
   it('rounds up to the next full hour', () => {
@@ -28,5 +28,11 @@ describe('format helpers', () => {
 
   it('adds hours to an ISO timestamp', () => {
     expect(addHours('2026-12-12T14:00:00Z', 10)).toBe('2026-12-13T00:00:00.000Z')
+  })
+})
+
+describe('formatDayTime', () => {
+  it('shows a short weekday and the time', () => {
+    expect(formatDayTime('2026-12-12T14:30:00Z')).toMatch(/^[A-Z][a-z]{2},? \d{1,2}:\d{2}\s?(AM|PM)$/)
   })
 })

@@ -1,7 +1,7 @@
 import 'leaflet/dist/leaflet.css'
 import { memo, useMemo } from 'react'
-import { MapContainer } from 'react-leaflet'
-import type { LatLon, PlanResponse } from '../../types'
+import { MapContainer, useMapEvents } from 'react-leaflet'
+import type { FocusedCheckpoint, LatLon, PlanResponse } from '../../types'
 import { BaseMap } from './BaseMap'
 import { CheckpointMarkers } from './CheckpointMarkers'
 import { EndpointMarkers } from './EndpointMarkers'
@@ -17,11 +17,29 @@ interface MapViewProps {
   plan: PlanResponse | null
   selectedRouteId: string | null
   routeColors: Record<string, string>
+  focusedCheckpoint: FocusedCheckpoint | null
   onSelectRoute: (routeId: string) => void
+  /** A click on the map background (not on a route or marker). */
+  onBackgroundClick: () => void
 }
 
-/** Memoized so it only re-renders when the plan or the selected route changes. */
-export const MapView = memo(function MapView({ plan, selectedRouteId, routeColors, onSelectRoute }: MapViewProps) {
+function BackgroundClick({ onClick }: { onClick: () => void }) {
+  useMapEvents({ click: onClick })
+  return null
+}
+
+/**
+ * Memoized so it only re-renders when the plan, the selected route or the focused checkpoint changes.
+ * Every prop must stay referentially stable between those events (the drawer opening must not touch the map).
+ */
+export const MapView = memo(function MapView({
+  plan,
+  selectedRouteId,
+  routeColors,
+  focusedCheckpoint,
+  onSelectRoute,
+  onBackgroundClick,
+}: MapViewProps) {
   const selectedRoute = plan?.routes.find((route) => route.id === selectedRouteId) ?? null
   const selectedGeometry = selectedRoute?.geometry
   const fitPoints = useMemo(() => selectedGeometry ?? [], [selectedGeometry])
@@ -29,6 +47,7 @@ export const MapView = memo(function MapView({ plan, selectedRouteId, routeColor
   return (
     <MapContainer className="map" center={US_CENTER} zoom={4} preferCanvas>
       <BaseMap />
+      <BackgroundClick onClick={onBackgroundClick} />
       {plan && (
         <>
           <FitBounds points={fitPoints} />
@@ -41,7 +60,13 @@ export const MapView = memo(function MapView({ plan, selectedRouteId, routeColor
               onSelect={onSelectRoute}
             />
           ))}
-          {selectedRoute && <CheckpointMarkers key={selectedRoute.id} checkpoints={selectedRoute.checkpoints} />}
+          {selectedRoute && (
+            <CheckpointMarkers
+              key={selectedRoute.id}
+              checkpoints={selectedRoute.checkpoints}
+              focus={focusedCheckpoint?.routeId === selectedRoute.id ? focusedCheckpoint : null}
+            />
+          )}
           <EndpointMarkers origin={plan.origin} destination={plan.destination} />
           <HeatmapOverlay heatmap={plan.heatmap} />
           <RiskLegend />

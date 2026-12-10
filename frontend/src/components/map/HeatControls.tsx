@@ -1,5 +1,5 @@
-import { DomEvent } from 'leaflet'
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
+import { useStopMapEvents } from '../../hooks/useStopMapEvents'
 import { addHours, formatDateTime } from '../../lib/format'
 
 interface HeatControlsProps {
@@ -26,12 +26,7 @@ export function HeatControls({
 }: HeatControlsProps) {
   const ref = useRef<HTMLDivElement>(null)
 
-  // Stop mouse and wheel events from panning or zooming the map underneath.
-  useEffect(() => {
-    if (!ref.current) return
-    DomEvent.disableClickPropagation(ref.current)
-    DomEvent.disableScrollPropagation(ref.current)
-  }, [])
+  useStopMapEvents(ref)
 
   return (
     <div className="heat-controls" ref={ref}>

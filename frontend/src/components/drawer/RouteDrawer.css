@@ -1,0 +1,342 @@
+/* The pane sets the drawer offset (see App.css) so the legend and heat controls can step aside. */
+.route-drawer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  width: var(--drawer-width);
+  max-width: 100%;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  visibility: hidden;
+  transform: translateX(100%);
+  transition:
+    transform 220ms var(--ease-out),
+    visibility 0s linear 220ms;
+}
+
+.route-drawer--open {
+  visibility: visible;
+  transform: none;
+  transition: transform 220ms var(--ease-out);
+}
+
+.route-drawer__backdrop {
+  display: none;
+}
+
+.route-drawer__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-4) var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.route-drawer__header h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.route-drawer__swatch {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border-radius: 4px;
+}
+
+.route-drawer__close {
+  margin-left: auto;
+}
+
+.route-drawer__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.route-drawer h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.badge {
+  padding: 2px var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: #14532d;
+  background: #dcfce7;
+  border-radius: 999px;
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.icon-button:hover {
+  color: var(--ink);
+  background: var(--surface-muted);
+  border-color: var(--border);
+}
+
+.drawer-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.drawer-stats > div {
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.drawer-stats dt {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.drawer-stats dd {
+  margin: 2px 0 0;
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.drawer-text {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.5;
+}
+
+.factor-bars {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.factor-bars__row {
+  display: grid;
+  grid-template-columns: 76px 1fr 64px;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.factor-bars__track {
+  height: 8px;
+  overflow: hidden;
+  background: var(--border);
+  border-radius: 4px;
+}
+
+.factor-bars__fill {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+}
+
+.factor-bars__value {
+  font-weight: 600;
+  text-align: right;
+}
+
+.drawer-callout {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  margin: 0;
+  font-size: var(--text-base);
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-left-width: 4px;
+  border-radius: var(--radius);
+}
+
+.drawer-callout p {
+  margin: 0;
+}
+
+.compare {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.compare li {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-3);
+}
+
+.compare li + li {
+  border-top: 1px solid var(--border);
+}
+
+.timeline {
+  position: relative;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.timeline__item {
+  position: relative;
+  padding-left: var(--space-5);
+}
+
+/* The rail that joins the items. */
+.timeline__item::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 5px;
+  width: 2px;
+  content: '';
+  background: var(--border);
+}
+
+.timeline__item:first-child::before {
+  top: 18px;
+}
+
+.timeline__item:last-child::before {
+  bottom: calc(100% - 18px);
+}
+
+.timeline__item::after {
+  position: absolute;
+  top: 14px;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  content: '';
+  background: var(--surface);
+  border: 2px solid var(--text-muted);
+  border-radius: 50%;
+}
+
+.timeline__button {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  margin: 2px 0;
+  color: var(--text);
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.timeline__button:hover {
+  background: var(--surface-muted);
+  border-color: var(--border);
+}
+
+.timeline__button[aria-current='true'] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.timeline__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.timeline__eta {
+  margin-right: auto;
+  color: var(--text-muted);
+}
+
+.timeline__values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.timeline__rule {
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--danger-text);
+  background: var(--danger-bg);
+  border-radius: 6px;
+}
+
+@media (max-width: 760px) {
+  .route-drawer {
+    position: fixed;
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    max-height: 72vh;
+    border-top: 1px solid var(--border);
+    border-left: 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    transform: translateY(100%);
+  }
+
+  .route-drawer--open {
+    transform: none;
+  }
+
+  .route-drawer__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1090;
+    display: block;
+    visibility: hidden;
+    background: rgb(15 23 42 / 0.4);
+    opacity: 0;
+    transition:
+      opacity 220ms var(--ease-out),
+      visibility 0s linear 220ms;
+  }
+
+  .route-drawer__backdrop--open {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 220ms var(--ease-out);
+  }
+}

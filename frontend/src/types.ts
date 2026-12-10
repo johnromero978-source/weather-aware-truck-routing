@@ -88,3 +88,11 @@ export interface PlanResponse {
 export interface ApiErrorBody {
   error: string
 }
+
+// --- UI-only types (not part of the API contract) ---
+
+/** A checkpoint the user asked to see on the map (from the drawer timeline). */
+export interface FocusedCheckpoint {
+  routeId: string
+  mile: number
+}

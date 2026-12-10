@@ -36,6 +36,13 @@ export function formatDateTime(iso: string): string {
   return dateTimeFormat.format(new Date(iso))
 }
 
+const dayTimeFormat = new Intl.DateTimeFormat('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' })
+
+/** "Sat 8:00 AM" in the browser's time zone; compact enough for a timeline. */
+export function formatDayTime(iso: string): string {
+  return dayTimeFormat.format(new Date(iso))
+}
+
 /** 12.4 -> "12 h 24 min". */
 export function formatDuration(hours: number): string {
   const totalMin = Math.round(hours * 60)
