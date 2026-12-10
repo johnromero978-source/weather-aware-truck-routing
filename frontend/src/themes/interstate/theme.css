@@ -684,6 +684,8 @@
   }
 
   & .is-post {
+    position: relative;
+    z-index: 1; /* above the post line drawn by .timeline__item::before */
     display: flex;
     flex-direction: column;
     align-items: center;

@@ -273,7 +273,7 @@
   }
 
   & .bd-col--rank {
-    width: 26px;
+    width: 36px;
   }
 
   & .bd-col--mi {
@@ -285,7 +285,7 @@
   }
 
   & .bd-col--arr {
-    width: 84px;
+    width: 76px;
   }
 
   & .bd-col--risk {
@@ -299,6 +299,10 @@
     text-align: left;
     text-transform: uppercase;
     letter-spacing: 0.1em;
+  }
+
+  & .bd-board thead th:nth-child(2) {
+    padding-left: 10px;
   }
 
   & .bd-board thead th:last-child {
