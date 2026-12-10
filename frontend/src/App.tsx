@@ -3,14 +3,16 @@ import { isMockEnabled } from './api'
 import { RouteDrawer } from './components/drawer/RouteDrawer'
 import { EmptyState } from './components/EmptyState'
 import { ErrorState } from './components/ErrorState'
-import { BrandMark } from './components/icons'
 import { PlanForm } from './components/PlanForm'
 import { RouteList } from './components/RouteList'
 import { RouteSkeletons } from './components/RouteSkeletons'
+import { SidebarHeader } from './components/SidebarHeader'
 import { MapView } from './components/map/MapView'
 import { usePlan } from './hooks/usePlan'
 import type { TripPreset } from './lib/examples'
 import { assignRouteColors } from './lib/routeColors'
+import { useThemeSlots } from './themes/slots'
+import { ThemeSwitcher } from './themes/ThemeSwitcher'
 import type { FocusedCheckpoint, PlanRequest } from './types'
 import './App.css'
 
@@ -21,6 +23,7 @@ export default function App() {
   const [focusedCheckpoint, setFocusedCheckpoint] = useState<FocusedCheckpoint | null>(null)
   const [preset, setPreset] = useState<TripPreset | null>(null)
   const lastRequest = useRef<PlanRequest | null>(null)
+  const { Header = SidebarHeader } = useThemeSlots()
 
   // While loading or after an error, keep showing the last successful plan.
   const plan = state.status === 'success' ? state.plan : state.status === 'idle' ? null : state.previous
@@ -61,14 +64,12 @@ export default function App() {
   return (
     <div className="app">
       <aside className="sidebar">
-        <header className="sidebar__header">
-          <BrandMark className="sidebar__brand" size={36} />
-          <div>
-            <h1>Weather-Aware Truck Routing</h1>
-            <p>Pick the safest route by weather, load weight and travel time.</p>
-            {isMockEnabled() && <span className="sidebar__mock">Mock data</span>}
-          </div>
-        </header>
+        <Header
+          departure={plan?.departure ?? null}
+          origin={plan?.origin.name ?? null}
+          destination={plan?.destination.name ?? null}
+          mock={isMockEnabled()}
+        />
 
         <PlanForm loading={state.status === 'loading'} preset={preset} onSubmit={handleSubmit} />
 
@@ -111,6 +112,7 @@ export default function App() {
           />
         )}
       </main>
+      <ThemeSwitcher />
     </div>
   )
 }

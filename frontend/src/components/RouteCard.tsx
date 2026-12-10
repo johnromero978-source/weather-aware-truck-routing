@@ -1,4 +1,5 @@
 import { formatDateTime, formatDuration, formatMiles } from '../lib/format'
+import { useThemeSlots } from '../themes/slots'
 import type { Route } from '../types'
 import { ArrowRightIcon } from './icons'
 import { RiskBar } from './RiskBar'
@@ -13,6 +14,7 @@ interface RouteCardProps {
 }
 
 export function RouteCard({ route, color, selected, onSelect }: RouteCardProps) {
+  const { RouteCardBody = DefaultBody } = useThemeSlots()
   return (
     <button
       type="button"
@@ -20,6 +22,14 @@ export function RouteCard({ route, color, selected, onSelect }: RouteCardProps) 
       aria-pressed={selected}
       onClick={() => onSelect(route.id)}
     >
+      <RouteCardBody route={route} color={color} />
+    </button>
+  )
+}
+
+function DefaultBody({ route, color }: { route: Route; color: string }) {
+  return (
+    <>
       <span className="route-card__header">
         <span className="route-card__rank num">#{route.rank}</span>
         <span className="route-card__swatch" style={{ background: color }} aria-hidden="true" />
@@ -41,6 +51,6 @@ export function RouteCard({ route, color, selected, onSelect }: RouteCardProps) 
         Details
         <ArrowRightIcon size={14} />
       </span>
-    </button>
+    </>
   )
 }

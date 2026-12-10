@@ -65,7 +65,12 @@ export function HeatControls({
           onChange={(e) => onHourChange(Number(e.target.value))}
           aria-label="Forecast hour"
         />
-        <div className="heat-controls__ticks num" data-testid="hour-ticks" aria-hidden="true">
+        <div
+          className="heat-controls__ticks num"
+          data-testid="hour-ticks"
+          aria-hidden="true"
+          style={{ '--max-hour': maxHour } as CSSProperties}
+        >
           {TICK_HOURS.filter((tick) => tick <= maxHour).map((tick) => (
             <span key={tick} style={{ left: `${(tick / maxHour) * 100}%` }}>
               {tick} h
