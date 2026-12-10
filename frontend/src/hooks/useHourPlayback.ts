@@ -2,10 +2,21 @@ import { useCallback, useEffect, useState } from 'react'
 
 const FRAME_MS = 250 // about 4 frames per second
 
-/** Selected forecast hour plus an optional looping animation through all hours. */
-export function useHourPlayback(hourCount: number) {
+/**
+ * Selected forecast hour plus an optional looping animation through all hours.
+ * A new `resetKey` (a new plan) sends the slider back to hour 0 and stops playback.
+ */
+export function useHourPlayback(hourCount: number, resetKey: unknown) {
   const [hour, setHour] = useState(0)
   const [playing, setPlaying] = useState(false)
+  const [lastResetKey, setLastResetKey] = useState(resetKey)
+
+  // Reset during render (React's pattern for "state that depends on a prop") so no frame shows a stale hour.
+  if (resetKey !== lastResetKey) {
+    setLastResetKey(resetKey)
+    setHour(0)
+    setPlaying(false)
+  }
 
   useEffect(() => {
     if (!playing) return

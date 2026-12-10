@@ -16,7 +16,7 @@ interface HeatmapOverlayProps {
 export function HeatmapOverlay({ heatmap }: HeatmapOverlayProps) {
   const frames = useMemo(() => buildHourlyHeat(heatmap), [heatmap])
   const [visible, setVisible] = useState(true)
-  const { hour, playing, togglePlaying, selectHour } = useHourPlayback(frames.length)
+  const { hour, playing, togglePlaying, selectHour } = useHourPlayback(frames.length, heatmap)
 
   function handleVisibleChange(next: boolean) {
     setVisible(next)
