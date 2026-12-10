@@ -1,7 +1,7 @@
 import { divIcon } from 'leaflet'
 
-const PIN_WIDTH = 28
-const PIN_HEIGHT = 36
+const PIN_WIDTH = 22
+const PIN_HEIGHT = 28
 
 /** Teardrop pin; its bottom tip sits on the place, so the city label next to it stays readable. */
 export function createPinIcon(letter: string, variant: 'origin' | 'destination') {

@@ -200,6 +200,7 @@
 .heat-controls__ticks span {
   position: absolute;
   top: 0;
+  white-space: nowrap;
   transform: translateX(-50%);
 }
 
