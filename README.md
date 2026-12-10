@@ -3,7 +3,13 @@
 A React + Django app that helps a truck driver pick the safest of three routes. It weighs the forecast weather at the
 time the truck reaches each point, the load weight and the travel time.
 
-**Live app:** _link added after deploy_ · **API contract:** [`docs/api-contract.md`](docs/api-contract.md)
+**Live app:** <https://spotter-truck-routing-s31x.onrender.com> · **API contract:** [`docs/api-contract.md`](docs/api-contract.md)
+
+![Denver to Salt Lake City: Route B is recommended over the shorter Route A, which has 75 miles of moderate wind](docs/screenshots/01-routes-and-recommendation.png)
+
+More screenshots: [heatmap at +2 h](docs/screenshots/02-heatmap-hour-a-h2.png),
+[heatmap at +26 h](docs/screenshots/03-heatmap-hour-b-h26.png),
+[checkpoint detail](docs/screenshots/04-checkpoint-risk-detail.png).
 
 ## What it does
 
@@ -46,7 +52,7 @@ outside service, so no test calls the network.
 | Need | Service | Notes |
 |---|---|---|
 | Geocoding | Nominatim, falling back to Photon | Cached per query |
-| Routes | OSRM public demo server | `alternatives=3`; padded to 3 routes (see below) |
+| Routes | OSRM public demo server | `alternatives=3`; padded to 3 routes (see below); cached 6 h |
 | Weather | Open-Meteo hourly forecast | Wind (mph), rain and snowfall (in/hr); batched, cached 30 min |
 | Map tiles | OpenStreetMap | Attribution shown; light demo use only. `VITE_TILE_URL` swaps the source |
 
@@ -108,7 +114,10 @@ The heatmap is weather only (no load rules), so it describes the corridor, not t
   rejected with a clear message.
 - **Rate limits:** Open-Meteo's free tier allows 600 locations a minute; one plan uses about 150. Weather is cached
   per grid cell for 30 minutes, so repeated plans in the same area are fast and free.
-- **Free hosting:** the Render free instance sleeps after 15 idle minutes; the first request after that takes longer.
+- **Free hosting:** the Render free instance sleeps after 15 idle minutes, and the first request after that waits for
+  it to wake up. During the review window a scheduled GitHub Action ([`keep-warm.yml`](.github/workflows/keep-warm.yml))
+  pings `/api/health` every 10 minutes; it only runs while the repository is public. To turn it off after the review:
+  **Actions > keep-warm > Disable workflow**. The cache lives in memory, so a restart starts it empty.
 
 ## Errors
 

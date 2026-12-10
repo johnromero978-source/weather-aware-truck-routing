@@ -56,6 +56,7 @@ class FakeApis:
         self.alternatives = 2  # how many routes OSRM returns on its own
         self.via_speed_mph = 50  # average speed of routes forced through a via point
         self.weather_requests = 0
+        self.osrm_requests = 0
         self.weather_locations = 0  # Open-Meteo bills each location as one call
         rsps.add_callback(responses.GET, services.NOMINATIM_URL, callback=self._nominatim)
         rsps.add_callback(responses.GET, re.compile(r"https://router\.project-osrm\.org/.*"), callback=self._osrm)
@@ -67,6 +68,7 @@ class FakeApis:
         return 200, {}, json.dumps(hits)
 
     def _osrm(self, request):
+        self.osrm_requests += 1
         parsed = urlsplit(request.url)
         stops = [tuple(float(x) for x in pair.split(",")[::-1]) for pair in parsed.path.split("/")[-1].split(";")]
         if len(stops) == 2:  # origin -> destination: a straight route plus a slower one bending north

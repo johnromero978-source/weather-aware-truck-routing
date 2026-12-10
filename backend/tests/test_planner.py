@@ -151,6 +151,15 @@ def test_heatmap_corridor_has_no_holes_along_any_route(apis, departure):
             assert cell_of(checkpoint["lat"], checkpoint["lon"]) in cells
 
 
+def test_routes_are_cached_between_plans(apis, departure):
+    plan(departure)
+    first = apis.osrm_requests
+    plan(departure, load_lb=60_000)  # same places, different truck: the roads are the same
+
+    assert first >= 1
+    assert apis.osrm_requests == first
+
+
 def test_pads_to_three_routes_with_via_points(apis, departure):
     apis.alternatives = 1
     routes = plan(departure)["routes"]

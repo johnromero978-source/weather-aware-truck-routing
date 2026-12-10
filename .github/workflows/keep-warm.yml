@@ -1,0 +1,19 @@
+# Render's free instance sleeps after 15 idle minutes and then needs time to wake up.
+# During the review window this pings the health endpoint so reviewers get a warm app.
+# The job only runs while the repository is public (Actions are free there); while it is private the job
+# is skipped and uses no minutes. To stop it after the review: Actions tab > keep-warm > Disable workflow.
+name: keep-warm
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping /api/health
+        run: curl --fail --silent --show-error --max-time 120 --retry 2 https://spotter-truck-routing-s31x.onrender.com/api/health

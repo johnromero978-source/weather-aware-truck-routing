@@ -21,6 +21,7 @@ OSRM_URL = "https://router.project-osrm.org/route/v1/driving/"
 OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
 
 WEATHER_CACHE_SECONDS = 30 * 60
+ROUTE_CACHE_SECONDS = 6 * 60 * 60
 GEOCODE_CACHE_SECONDS = 24 * 60 * 60
 WEATHER_BATCH_SIZE = 100  # coordinates per Open-Meteo request
 METERS_PER_MILE = 1609.344
@@ -140,7 +141,17 @@ def _is_duplicate(route, others):
 
 
 def fetch_routes(origin, destination):
-    """Return up to 3 distinct driving routes, fastest first.
+    """Return up to 3 distinct driving routes, cached for some hours (roads change slowly; weather does not)."""
+    key = f"routes:{origin['lat']:.4f},{origin['lon']:.4f}:{destination['lat']:.4f},{destination['lon']:.4f}"
+    routes = cache.get(key)
+    if routes is None:
+        routes = _find_routes(origin, destination)
+        cache.set(key, routes, ROUTE_CACHE_SECONDS)
+    return routes
+
+
+def _find_routes(origin, destination):
+    """Up to 3 distinct driving routes, fastest first.
 
     OSRM's own alternatives come first. If it returns fewer than 3, extra candidates are routed
     through a via point beside the midpoint of the straight line, and near-identical ones dropped.
