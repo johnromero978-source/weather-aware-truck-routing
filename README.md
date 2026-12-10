@@ -9,7 +9,9 @@ time the truck reaches each point, the load weight and the travel time.
 
 More screenshots: [heatmap at +2 h](docs/screenshots/02-heatmap-hour-a-h2.png),
 [heatmap at +26 h](docs/screenshots/03-heatmap-hour-b-h26.png),
-[checkpoint detail](docs/screenshots/04-checkpoint-risk-detail.png).
+[checkpoint detail](docs/screenshots/04-checkpoint-risk-detail.png),
+[route detail panel](docs/screenshots/05-route-detail-panel.png),
+[mobile](docs/screenshots/06-mobile-route-panel.png).
 
 ## What it does
 
